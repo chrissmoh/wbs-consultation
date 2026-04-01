@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -14,12 +15,14 @@ class ProfileController extends Controller
 {
     public function show(): View
     {
-        return view('admin.profile', ['user' => Auth::user()]);
+        $user = User::findOrFail(Auth::id());
+
+        return view('admin.profile', compact('user'));
     }
 
     public function update(Request $request): RedirectResponse
     {
-        $user = Auth::user();
+        $user = User::findOrFail(Auth::id());
 
         $validated = $request->validate([
             'name'  => ['required', 'string', 'max:150'],
@@ -34,14 +37,14 @@ class ProfileController extends Controller
     public function updatePassword(Request $request): RedirectResponse
     {
         $request->validate([
-            'current_password'          => ['required', 'current_password'],
-            'password'                  => ['required', 'confirmed', Password::min(8)->mixedCase()->numbers()],
+            'current_password' => ['required', 'current_password'],
+            'password'         => ['required', 'confirmed', Password::min(8)->mixedCase()->numbers()],
         ], [
             'current_password.current_password' => 'The current password is incorrect.',
             'password.confirmed'                => 'The new passwords do not match.',
         ]);
 
-        Auth::user()->update([
+        User::findOrFail(Auth::id())->update([
             'password' => Hash::make($request->password),
         ]);
 
