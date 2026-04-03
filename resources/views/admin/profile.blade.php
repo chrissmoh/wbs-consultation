@@ -6,7 +6,7 @@
 
 @section('content')
 <div class="page-header">
-    <h1><i class="bi bi-person-circle me-2"></i>My Profile</h1>
+    <h1><i class="bi bi-person-circle me-2"></i>My Profile
     <p class="text-muted small mb-0">Manage your account information and password</p>
 </div>
 
@@ -69,11 +69,11 @@
                             <div class="form-text">Email cannot be changed. Contact your system administrator.</div>
                         </div>
                         <div class="col-12">
-                            <label class="form-label fw-semibold">Phone Number</label>
+                            <label class="form-label fw-semibold">Phone Number(WhatsApp)</label>
                             <input type="text" name="phone"
                                    class="form-control @error('phone') is-invalid @enderror"
                                    value="{{ old('phone', $user->phone) }}"
-                                   placeholder="e.g. 012-3456789">
+                                   placeholder="e.g.+255">
                             @error('phone')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
                         <div class="col-12">

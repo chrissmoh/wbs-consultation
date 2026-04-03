@@ -6,6 +6,7 @@ use App\Models\ConsultationRequest;
 use App\Models\ConsultationSchedule;
 use App\Models\ConsultationSlot;
 use App\Models\NotificationLog;
+use App\Models\ResearchTopic;
 use App\Models\Student;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -19,17 +20,21 @@ class ConsultationService
     {
         return DB::transaction(function () use ($data) {
             $student = $this->findOrCreateStudent($data);
+            $researchTopicId = $this->resolveResearchTopicId($data);
 
             $consultationRequest = ConsultationRequest::create([
                 'reference_number'     => ConsultationRequest::generateReferenceNumber(),
                 'student_id'           => $student->id,
-                'research_topic_id'    => $data['research_topic_id'],
+                'research_topic_id'    => $researchTopicId,
+                'research_stage'       => $data['research_stage'] ?? null,
                 'research_title'       => $data['research_title'],
                 'consultation_purpose' => $data['consultation_purpose'],
                 'current_chapter'      => $data['current_chapter'] ?? null,
                 'preferred_date'       => $data['preferred_date'] ?? null,
                 'preferred_time'       => $data['preferred_time'] ?? null,
                 'urgency_level'        => $data['urgency_level'],
+                'cover_charges'        => $data['cover_charges'] ?? null,
+                'communication_mode'   => $data['communication_mode'] ?? null,
                 'student_message'      => $data['student_message'] ?? null,
                 'status'               => 'pending',
             ]);
@@ -52,12 +57,36 @@ class ConsultationService
                 'phone'           => $data['phone'] ?? null,
                 'matric_number'   => $data['matric_number'] ?? null,
                 'program'         => $data['program'],
+                'region'          => $data['region'] ?? null,
+                'district'        => $data['district'] ?? null,
+                'location_description' => $data['location_description'] ?? null,
                 'faculty'         => $data['faculty'] ?? null,
                 'university'      => $data['university'] ?? null,
                 'supervisor_name' => $data['supervisor_name'] ?? null,
                 'enrollment_year' => $data['enrollment_year'] ?? null,
             ]
         );
+    }
+
+    /**
+     * If no topic is provided by form, use first active topic.
+     */
+    private function resolveResearchTopicId(array $data): int
+    {
+        if (! empty($data['research_topic_id'])) {
+            return (int) $data['research_topic_id'];
+        }
+
+        $fallbackId = ResearchTopic::query()
+            ->where('is_active', true)
+            ->orderBy('id')
+            ->value('id');
+
+        if (! $fallbackId) {
+            throw new \RuntimeException('No active research topic configured.');
+        }
+
+        return (int) $fallbackId;
     }
 
     /**

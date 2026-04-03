@@ -14,7 +14,7 @@
 
     <style>
         :root {
-            --wbs-primary: #1a3a5c;
+            --wbs-primary: #ed1b24;
             --wbs-accent:  #e8a020;
             --wbs-light:   #f8f9fb;
         }
@@ -22,7 +22,7 @@
         .navbar-brand .brand-text { font-weight: 700; letter-spacing: -0.5px; }
         /* Bootstrap-style generic badges */
         .badge-warning   { background: #ffc107; color: #000; }
-        .badge-info      { background: #17a2b8; color: #fff; }
+        .badge-info      { background:#ed1b24; color: #fff; }
         .badge-primary   { background: #0d6efd; color: #fff; }
         .badge-success   { background: #198754; color: #fff; }
         .badge-danger    { background: #dc3545; color: #fff; }
@@ -49,7 +49,10 @@
 <nav class="navbar navbar-expand-lg navbar-dark sticky-top shadow-sm" style="background: var(--wbs-primary); z-index: 1030;">
     <div class="container-fluid px-4">
         <a class="navbar-brand d-flex align-items-center gap-2" href="{{ route('home') }}">
-            <i class="bi bi-mortarboard-fill fs-4" style="color: var(--wbs-accent);"></i>
+            <span class="bg-white rounded px-2 py-1 d-inline-flex align-items-center gap-2">
+                <img src="{{ asset('images/logo1.png') }}" alt="Logo 1" height="72">
+                <img src="{{ asset('images/logo2.png') }}" alt="Logo 2" height="72">
+            </span>
             <span class="brand-text text-white">WBS <small class="fw-light opacity-75">Consultation</small></span>
         </a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain">

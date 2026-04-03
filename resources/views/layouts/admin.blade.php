@@ -13,9 +13,9 @@
     <style>
         :root {
             --sidebar-width: 260px;
-            --wbs-primary: #1a3a5c;
-            --wbs-accent:  #e8a020;
-            --wbs-sidebar-bg: #0f2540;
+            --wbs-primary:#ed1b24;
+            --wbs-accent:  #f5eee2;
+            --wbs-sidebar-bg:#ed1b24;
         }
         * { box-sizing: border-box; }
         body { font-family: 'Inter', sans-serif; background: #f0f2f5; overflow-x: hidden; }
@@ -130,7 +130,10 @@
 {{-- Sidebar --}}
 <nav id="sidebar">
     <a href="{{ route('admin.dashboard') }}" class="sidebar-brand d-flex align-items-center gap-2 text-decoration-none">
-        <i class="bi bi-mortarboard-fill fs-4" style="color: var(--wbs-accent);"></i>
+        <span class="bg-white rounded px-2 py-1 d-inline-flex align-items-center gap-2">
+            <img src="{{ asset('images/logo1.png') }}" alt="Logo 1" style="height:56px;width:auto;">
+            <img src="{{ asset('images/logo2.png') }}" alt="Logo 2" style="height:56px;width:auto;">
+        </span>
         <div>
             <div class="brand-logo">WBS</div>
             <div class="brand-sub">Admin Panel</div>

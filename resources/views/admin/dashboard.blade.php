@@ -14,24 +14,25 @@
         display: flex; align-items: center; justify-content: center;
         font-size: 1.3rem;
     }
-    /* Clickable table rows */
+
     .row-clickable { cursor: pointer; }
-    /* Per-stat icon colour variants — avoids Blade expressions inside style="" */
-    .si-1 { background: #eff6ff; color: #1d4ed8; }
-    .si-2 { background: #fef3c7; color: #b45309; }
-    .si-3 { background: #dbeafe; color: #1e40af; }
-    .si-4 { background: #ede9fe; color: #5b21b6; }
-    .si-5 { background: #dcfce7; color: #15803d; }
-    .si-6 { background: #fee2e2; color: #b91c1c; }
-    .si-7 { background: #fff7ed; color: #c2410c; }
-    .si-8 { background: #f0fdf4; color: #166534; }
-    .si-9 { background: #f5f3ff; color: #6d28d9; }
+
+    /* 🔴 Red icon variants */
+    .si-1 { background: #fdecea; color: #ed1b24; }
+    .si-2 { background: #fdecea; color: #c4121a; }
+    .si-3 { background: #fdecea; color: #b71c1c; }
+    .si-4 { background: #fdecea; color: #ed1b24; }
+    .si-5 { background: #fdecea; color: #c4121a; }
+    .si-6 { background: #fdecea; color: #b71c1c; }
+    .si-7 { background: #fdecea; color: #ed1b24; }
+    .si-8 { background: #fdecea; color: #c4121a; }
+    .si-9 { background: #fdecea; color: #b71c1c; }
 </style>
 @endpush
 
 @section('content')
 <div class="page-header">
-    <h1><i class="bi bi-speedometer2 me-2"></i>Dashboard</h1>
+    <h1><i class="bi bi-speedometer2 me-2" style="color:#ed1b24;"></i>Dashboard</h1>
     <p class="text-muted small mb-0">Overview of all consultation requests and activities</p>
 </div>
 
@@ -65,13 +66,19 @@
 </div>
 
 <div class="row g-4">
+
     {{-- Recent Requests --}}
     <div class="col-xl-8">
         <div class="card border-0 shadow-sm rounded-3">
             <div class="card-header bg-white border-0 pt-4 pb-0 px-4 d-flex justify-content-between align-items-center">
                 <h6 class="fw-bold mb-0">Recent Consultation Requests</h6>
-                <a href="{{ route('admin.requests.index') }}" class="btn btn-sm btn-outline-primary">View All</a>
+                <a href="{{ route('admin.requests.index') }}"
+                   class="btn btn-sm fw-semibold"
+                   style="border:1px solid #ed1b24;color:#ed1b24;">
+                    View All
+                </a>
             </div>
+
             <div class="card-body p-0">
                 <div class="table-responsive">
                     <table class="table table-hover mb-0 align-middle">
@@ -85,35 +92,55 @@
                                 <th class="pe-4 py-3 small fw-semibold text-uppercase text-muted" style="font-size:.7rem;">Date</th>
                             </tr>
                         </thead>
+
                         <tbody>
                             @forelse($recentRequests as $req)
                             <tr data-href="{{ route('admin.requests.show', $req) }}" class="row-clickable">
                                 <td class="px-4">
-                                    <a href="{{ route('admin.requests.show', $req) }}" class="text-decoration-none fw-semibold small text-primary">
+                                    <a href="{{ route('admin.requests.show', $req) }}"
+                                       class="text-decoration-none fw-semibold small"
+                                       style="color:#ed1b24;">
                                         {{ $req->reference_number }}
                                     </a>
                                 </td>
+
                                 <td>
                                     <div class="fw-semibold small">{{ $req->student->full_name }}</div>
-                                    <div class="text-muted" style="font-size:.72rem;">{{ $req->student->program }}</div>
+                                    <div class="text-muted" style="font-size:.72rem;">
+                                        {{ $req->student->program }}
+                                    </div>
                                 </td>
-                                <td><span class="small">{{ Str::limit($req->researchTopic->name, 25) }}</span></td>
+
+                                <td>
+                                    <span class="small">
+                                        {{ Str::limit($req->researchTopic->name, 25) }}
+                                    </span>
+                                </td>
+
                                 <td>
                                     <span class="badge badge-urgency-{{ $req->urgency_level }} rounded-pill small">
                                         {{ ucfirst($req->urgency_level) }}
                                     </span>
                                 </td>
+
                                 <td>
                                     <span class="badge badge-{{ $req->status }} rounded-pill small">
                                         {{ ucfirst(str_replace('_', ' ', $req->status)) }}
                                     </span>
                                 </td>
+
                                 <td class="pe-4">
-                                    <span class="small text-muted">{{ $req->created_at->diffForHumans() }}</span>
+                                    <span class="small text-muted">
+                                        {{ $req->created_at->diffForHumans() }}
+                                    </span>
                                 </td>
                             </tr>
                             @empty
-                            <tr><td colspan="6" class="text-center py-4 text-muted">No requests yet.</td></tr>
+                            <tr>
+                                <td colspan="6" class="text-center py-4 text-muted">
+                                    No requests yet.
+                                </td>
+                            </tr>
                             @endforelse
                         </tbody>
                     </table>
@@ -122,24 +149,36 @@
         </div>
     </div>
 
-    {{-- Upcoming Schedules & Quick Actions --}}
+    {{-- Right Side --}}
     <div class="col-xl-4">
+
         {{-- Upcoming Sessions --}}
         <div class="card border-0 shadow-sm rounded-3 mb-4">
             <div class="card-header bg-white border-0 pt-4 pb-0 px-4">
                 <h6 class="fw-bold mb-0">Upcoming Sessions</h6>
             </div>
+
             <div class="card-body px-4">
                 @forelse($upcomingSchedules as $sched)
                 <div class="d-flex gap-3 py-2 border-bottom">
                     <div class="rounded-2 text-center px-2 py-1 flex-shrink-0"
-                         style="background:#eff6ff;color:#1e40af;min-width:48px;">
-                        <div class="fw-bold" style="font-size:1.1rem;">{{ $sched->slot->slot_date->format('d') }}</div>
-                        <div style="font-size:.65rem;">{{ $sched->slot->slot_date->format('M') }}</div>
+                         style="background:#fdecea;color:#ed1b24;min-width:48px;">
+                        <div class="fw-bold" style="font-size:1.1rem;">
+                            {{ $sched->slot->slot_date->format('d') }}
+                        </div>
+                        <div style="font-size:.65rem;">
+                            {{ $sched->slot->slot_date->format('M') }}
+                        </div>
                     </div>
+
                     <div class="overflow-hidden">
-                        <div class="fw-semibold small text-truncate">{{ $sched->consultationRequest->student->full_name }}</div>
-                        <div class="text-muted" style="font-size:.72rem;">{{ $sched->slot->time_range }}</div>
+                        <div class="fw-semibold small text-truncate">
+                            {{ $sched->consultationRequest->student->full_name }}
+                        </div>
+                        <div class="text-muted" style="font-size:.72rem;">
+                            {{ $sched->slot->time_range }}
+                        </div>
+
                         @if($sched->slot->location)
                         <div class="text-muted" style="font-size:.72rem;">
                             <i class="bi bi-geo-alt me-1"></i>{{ $sched->slot->location }}
@@ -150,7 +189,10 @@
                 @empty
                 <p class="text-muted small py-2 mb-0">No upcoming sessions.</p>
                 @endforelse
-                <a href="{{ route('admin.schedules.index') }}" class="btn btn-sm btn-outline-primary w-100 mt-3">
+
+                <a href="{{ route('admin.schedules.index') }}"
+                   class="btn btn-sm w-100 mt-3 fw-semibold"
+                   style="border:1px solid #ed1b24;color:#ed1b24;">
                     View All Schedules
                 </a>
             </div>
@@ -161,25 +203,42 @@
             <div class="card-header bg-white border-0 pt-4 pb-0 px-4">
                 <h6 class="fw-bold mb-0">Quick Actions</h6>
             </div>
+
             <div class="card-body px-4 pb-4">
                 <div class="d-grid gap-2">
+
                     <a href="{{ route('admin.requests.index', ['status' => 'pending']) }}"
-                       class="btn btn-warning text-dark fw-semibold">
-                        <i class="bi bi-clock me-2"></i>Review Pending ({{ $stats['pending'] }})
+                       class="btn fw-semibold text-white"
+                       style="background:#ed1b24;">
+                        <i class="bi bi-clock me-2"></i>
+                        Review Pending ({{ $stats['pending'] }})
                     </a>
-                    <a href="{{ route('admin.slots.create') }}" class="btn btn-outline-primary fw-semibold">
-                        <i class="bi bi-plus-circle me-2"></i>Add Time Slot
+
+                    <a href="{{ route('admin.slots.create') }}"
+                       class="btn fw-semibold"
+                       style="border:1px solid #ed1b24;color:#ed1b24;">
+                        <i class="bi bi-plus-circle me-2"></i>
+                        Add Time Slot
                     </a>
-                    <a href="{{ route('admin.reports.index') }}" class="btn btn-outline-secondary fw-semibold">
-                        <i class="bi bi-bar-chart me-2"></i>View Reports
+
+                    <a href="{{ route('admin.reports.index') }}"
+                       class="btn fw-semibold"
+                       style="border:1px solid #6c757d;color:#6c757d;">
+                        <i class="bi bi-bar-chart me-2"></i>
+                        View Reports
                     </a>
+
                     <a href="{{ route('admin.reports.export', ['format' => 'csv']) }}"
-                       class="btn btn-outline-success fw-semibold">
-                        <i class="bi bi-download me-2"></i>Export CSV
+                       class="btn fw-semibold"
+                       style="border:1px solid #b71c1c;color:#b71c1c;">
+                        <i class="bi bi-download me-2"></i>
+                        Export CSV
                     </a>
+
                 </div>
             </div>
         </div>
+
     </div>
 </div>
 @endsection

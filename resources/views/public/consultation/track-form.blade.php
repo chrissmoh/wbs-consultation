@@ -4,8 +4,8 @@
 @section('content')
 <div class="container py-5" style="max-width: 520px;">
     <div class="text-center mb-4">
-        <i class="bi bi-search" style="font-size:3rem;color:#1a3a5c;"></i>
-        <h1 class="fw-bold mt-2" style="color:#1a3a5c;">Track Your Request</h1>
+        <i class="bi bi-search" style="font-size:3rem;color:#ed1b24e6;"></i>
+        <h1 class="fw-bold mt-2" style="color:#ed1b24e6;">Track Your Request</h1>
         <p class="text-muted">Enter your reference number to check the status of your consultation request.</p>
     </div>
     <div class="card border-0 shadow-sm rounded-3 p-4">
@@ -18,7 +18,7 @@
                        placeholder="e.g. WBS-2026-0001" value="{{ old('reference') }}" required>
                 @error('reference')<div class="invalid-feedback">{{ $message }}</div>@enderror
             </div>
-            <button type="submit" class="btn btn-lg w-100 fw-semibold" style="background:#1a3a5c;color:#fff;">
+            <button type="submit" class="btn btn-lg w-100 fw-semibold" style="background:#ed1b24e6;color:#fff;">
                 <i class="bi bi-search me-2"></i>Track Request
             </button>
         </form>

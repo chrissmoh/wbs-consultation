@@ -270,7 +270,7 @@
                     <input type="text" name="full_name"
                            class="form-control @error('full_name') is-invalid @enderror"
                            value="{{ old('full_name') }}"
-                           placeholder="e.g. Ahmad bin Ibrahim"
+                           placeholder="e.g. john doe"
                            data-required="true">
                     @error('full_name')
                         <div class="invalid-feedback">{{ $message }}</div>
@@ -308,24 +308,52 @@
                 </div>
 
                 <div class="col-md-6">
-                    <label class="form-label">Phone Number</label>
+                    <label class="form-label">Phone Number (WhatsApp preferred)</label>
                     <input type="text" name="phone"
                            class="form-control @error('phone') is-invalid @enderror"
                            value="{{ old('phone') }}"
-                           placeholder="e.g. 012-3456789">
+                           placeholder="e.g. +255">
                     @error('phone')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
 
-                <div class="col-md-4">
+                {{-- <div class="col-md-4">
                     <label class="form-label">Matric Number</label>
                     <input type="text" name="matric_number"
                            class="form-control @error('matric_number') is-invalid @enderror"
                            value="{{ old('matric_number') }}"
                            placeholder="e.g. MGS231001">
                     @error('matric_number')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                </div> --}}
+                <div class="col-md-6">
+                    <label class="form-label">Region <span class="required-star">*</span></label>
+                <input type="text" name="region"
+                       class="form-control @error('region') is-invalid @enderror"
+                       value="{{ old('region') }}"
+                       placeholder="e.g., Dar es Salaam, Arusha"
+                       data-required="true">
+                @error('region')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
+                
+                <div class="col-md-6">
+                    <label class="form-label">District <span class="required-star">*</span></label>
+                <input type="text" name="district"
+                       class="form-control @error('district') is-invalid @enderror"
+                       value="{{ old('district') }}"
+                       placeholder="Your district"
+                       data-required="true">
+                @error('district')<div class="invalid-feedback">{{ $message }}</div>@enderror
 
-                <div class="col-md-4">
+                </div>
+                <div class="col-12">
+                <label class="form-label">Exact Location Description (Nearby Landmark) <span class="required-star">*</span></label>
+                <textarea name="location_description" rows="2"
+                          class="form-control @error('location_description') is-invalid @enderror"
+                          placeholder="Provide nearby landmark or exact location"
+                          data-required="true">{{ old('location_description') }}</textarea>
+                @error('location_description')<div class="invalid-feedback">{{ $message }}</div>@enderror
+            </div>
+
+                {{-- <div class="col-md-4">
                     <label class="form-label">Enrollment Year</label>
                     <input type="number" name="enrollment_year"
                            class="form-control @error('enrollment_year') is-invalid @enderror"
@@ -333,34 +361,34 @@
                            placeholder="{{ date('Y') }}"
                            min="2000" max="{{ date('Y') + 1 }}">
                     @error('enrollment_year')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                </div>
+                </div> --}}
 
-                <div class="col-md-4">
+                {{-- <div class="col-md-4">
                     <label class="form-label">Faculty / School</label>
                     <input type="text" name="faculty"
                            class="form-control @error('faculty') is-invalid @enderror"
                            value="{{ old('faculty') }}"
                            placeholder="e.g. Faculty of Business">
                     @error('faculty')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                </div>
+                </div> --}}
 
-                <div class="col-md-6">
+                {{-- <div class="col-md-6">
                     <label class="form-label">University / Institution</label>
                     <input type="text" name="university"
                            class="form-control @error('university') is-invalid @enderror"
                            value="{{ old('university') }}"
                            placeholder="e.g. Universiti Malaya">
                     @error('university')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                </div>
+                </div> --}}
 
-                <div class="col-md-6">
+                {{-- <div class="col-md-6">
                     <label class="form-label">Supervisor Name</label>
                     <input type="text" name="supervisor_name"
                            class="form-control @error('supervisor_name') is-invalid @enderror"
                            value="{{ old('supervisor_name') }}"
                            placeholder="Your academic supervisor">
                     @error('supervisor_name')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                </div>
+                </div> --}}
             </div>
 
             <div class="step-nav">
@@ -376,29 +404,43 @@
         ════════════════════════════════════ --}}
         <div class="step-panel d-none" id="step-2">
             <div class="step-panel-title">
-                <i class="bi bi-journal-text"></i> Research Details
+                <i class="bi bi-journal-text"></i> Academic Details
+            </div>
+
+             <div class="col-md-12">
+                <label class="form-label">University/Institution Name <span class="required-star">*</span></label>
+                <select name="university"
+                        class="form-select @error('university') is-invalid @enderror"
+                        data-required="true">
+                    <option value="">— Select University —</option>
+                    <option value="IAA" {{ old('university') == 'IAA' ? 'selected' : '' }}>Institute of Accountancy Arusha (IAA)</option>
+                    <option value="TIA" {{ old('university') == 'TIA' ? 'selected' : '' }}>Tanzania Institute of Accountancy (TIA)</option>
+                    <option value="OUT" {{ old('university') == 'OUT' ? 'selected' : '' }}>Open University of Tanzania (OUT)</option>
+                    <option value="CBE" {{ old('university') == 'CBE' ? 'selected' : '' }}>College of Business Education (CBE)</option>
+                    <option value="Mzumbe" {{ old('university') == 'Mzumbe' ? 'selected' : '' }}>Mzumbe University</option>
+                    <option value="Other" {{ old('university') == 'Other' ? 'selected' : '' }}>Other (Specify)</option>
+                </select>
+                @error('university')<div class="invalid-feedback">{{ $message }}</div>@enderror
             </div>
 
             <div class="row g-3">
-                <div class="col-12">
-                    <label class="form-label">Research Topic Area <span class="required-star">*</span></label>
-                    <select name="research_topic_id"
-                            class="form-select @error('research_topic_id') is-invalid @enderror"
-                            data-required="true">
-                        <option value="">— Select a topic —</option>
-                        @foreach($topics as $topic)
-                            <option value="{{ $topic->id }}"
-                                {{ old('research_topic_id') == $topic->id ? 'selected' : '' }}>
-                                {{ $topic->name }}
-                            </option>
-                        @endforeach
-                    </select>
-                    @error('research_topic_id')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                    @else
-                        <div class="invalid-feedback">Please select a research topic.</div>
-                    @enderror
-                </div>
+                 <div class="col-md-12">
+                <label class="form-label">Current Research Stage <span class="required-star">*</span></label>
+                <select name="research_stage"
+                        class="form-select @error('research_stage') is-invalid @enderror"
+                        data-required="true">
+                    <option value="">— Select Stage —</option>
+                    <option value="Title Development" {{ old('research_stage')=='Title Development'?'selected':'' }}>Title Development</option>
+                    <option value="Concept Note" {{ old('research_stage')=='Concept Note'?'selected':'' }}>Concept Note</option>
+                    <option value="Research Proposal" {{ old('research_stage')=='Research Proposal'?'selected':'' }}>Research Proposal</option>
+                    <option value="Data Collection" {{ old('research_stage')=='Data Collection'?'selected':'' }}>Data Collection</option>
+                    <option value="Data Analysis" {{ old('research_stage')=='Data Analysis'?'selected':'' }}>Data Analysis</option>
+                    <option value="Dissertation Writing" {{ old('research_stage')=='Dissertation Writing'?'selected':'' }}>Dissertation Writing</option>
+                    <option value="Final Submission" {{ old('research_stage')=='Final Submission'?'selected':'' }}>Final Submission</option>
+                </select>
+                @error('research_stage')<div class="invalid-feedback">{{ $message }}</div>@enderror
+            </div>
+
 
                 <div class="col-12">
                     <label class="form-label">Research Title <span class="required-star">*</span></label>
@@ -416,7 +458,7 @@
 
                 <div class="col-12">
                     <label class="form-label">
-                        What Do You Need Help With? <span class="required-star">*</span>
+                        Describe the Support You Need<span class="required-star">*</span>
                     </label>
                     <textarea name="consultation_purpose" rows="4"
                               class="form-control @error('consultation_purpose') is-invalid @enderror"
@@ -429,23 +471,23 @@
                     @enderror
                 </div>
 
-                <div class="col-md-6">
+                {{-- <div class="col-md-6">
                     <label class="form-label">Current Research Stage / Chapter</label>
                     <input type="text" name="current_chapter"
                            class="form-control @error('current_chapter') is-invalid @enderror"
                            value="{{ old('current_chapter') }}"
                            placeholder="e.g. Chapter 3 – Methodology">
                     @error('current_chapter')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                </div>
+                </div> --}}
 
-                <div class="col-md-6">
+                {{-- <div class="col-md-6">
                     <label class="form-label">Additional Notes</label>
                     <input type="text" name="student_message"
                            class="form-control @error('student_message') is-invalid @enderror"
                            value="{{ old('student_message') }}"
                            placeholder="Anything else you'd like us to know…">
                     @error('student_message')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                </div>
+                </div> --}}
             </div>
 
             <div class="step-nav">
@@ -516,6 +558,43 @@
                             </div>
                             @error('urgency_level')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
                         </div>
+
+                        <div class="col-12">
+                            <label class="form-label">Are you ready to cover physical consultation charges (transport service)? <span class="required-star">*</span></label>
+                            <select name="cover_charges" class="form-select @error('cover_charges') is-invalid @enderror" data-required="true">
+                                <option value="">— Select Option —</option>
+                                <option value="Yes" {{ old('cover_charges')=='Yes'?'selected':'' }}>Yes</option>
+                                <option value="No" {{ old('cover_charges')=='No'?'selected':'' }}>No</option>
+                                <option value="Need more information" {{ old('cover_charges')=='Need more information'?'selected':'' }}>Need more information</option>
+                            </select>
+                            @error('cover_charges')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @else
+                                <div class="invalid-feedback">Please select an option.</div>
+                            @enderror
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">Preferred Mode of Communication <span class="required-star">*</span></label>
+                            <select name="communication_mode" class="form-select @error('communication_mode') is-invalid @enderror" data-required="true">
+                                <option value="">— Select Option —</option>
+                                <option value="Call" {{ old('communication_mode')=='Call'?'selected':'' }}>Call</option>
+                                <option value="WhatsApp" {{ old('communication_mode')=='WhatsApp'?'selected':'' }}>WhatsApp</option>
+                                <option value="Email" {{ old('communication_mode')=='Email'?'selected':'' }}>Email</option>
+                            </select>
+                            @error('communication_mode')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @else
+                                <div class="invalid-feedback">Please select your communication mode.</div>
+                            @enderror
+                        </div>
+
+                        <div class="col-12">
+                            <div class="alert alert-success py-2 mb-0 small">
+                                <i class="bi bi-check-circle-fill me-1"></i>
+                                Thank you for your submission. Our team will contact you shortly to confirm your appointment and arrange the visit.
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -566,9 +645,9 @@
 
     /* Required field names keyed by step */
     var required = {
-        1: ['full_name', 'email', 'program'],
-        2: ['research_topic_id', 'research_title', 'consultation_purpose'],
-        3: []   /* urgency handled separately as radio group */
+        1: ['full_name', 'email', 'program', 'region', 'district', 'location_description'],
+        2: ['university', 'research_stage', 'research_title', 'consultation_purpose'],
+        3: ['urgency_level', 'cover_charges', 'communication_mode']
     };
 
     /* ── Step navigation ────────────────────────────────── */
@@ -700,11 +779,11 @@
     /* ── Auto-navigate to step with server errors ───────── */
     function wbsRestoreStep() {
         var stepMap = {
-            1: ['full_name', 'email', 'program', 'phone', 'matric_number',
+            1: ['full_name', 'email', 'program', 'region', 'district', 'location_description', 'phone', 'matric_number',
                 'enrollment_year', 'faculty', 'university', 'supervisor_name'],
-            2: ['research_topic_id', 'research_title', 'consultation_purpose',
+            2: ['university', 'research_stage', 'research_title', 'consultation_purpose',
                 'current_chapter', 'student_message'],
-            3: ['preferred_date', 'preferred_time', 'urgency_level'],
+            3: ['preferred_date', 'preferred_time', 'urgency_level', 'cover_charges', 'communication_mode'],
         };
 
         for (var s = 1; s <= 3; s++) {

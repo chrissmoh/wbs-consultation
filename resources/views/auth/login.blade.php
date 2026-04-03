@@ -10,7 +10,7 @@
     <style>
         body {
             font-family: 'Inter', sans-serif;
-            background: linear-gradient(135deg, #0f2540 0%, #1a3a5c 100%);
+            background: linear-gradient(135deg, #ed1b24e6 0%, #ed1b24e6 100%);
             min-height: 100vh;
             display: flex;
             align-items: center;
@@ -24,30 +24,35 @@
             width: 100%;
         }
         .login-header {
-            background: #0f2540;
+            background: #ed1b24e6;
             padding: 2.5rem 2rem 2rem;
             text-align: center;
         }
         .form-control:focus {
-            border-color: #1a3a5c;
+            border-color: #ed1b24e6;
             box-shadow: 0 0 0 .2rem rgba(26,58,92,.2);
         }
         .btn-login {
-            background: #1a3a5c;
+            background: #ed1b24e6;
             color: #fff;
             border: none;
             padding: .75rem;
             font-weight: 600;
             border-radius: .5rem;
         }
-        .btn-login:hover { background: #0f2540; color: #fff; }
+        .btn-login:hover { background: #ed1b24e6; color: #fff; }
     </style>
 </head>
 <body>
 <div class="container d-flex justify-content-center align-items-center" style="min-height:100vh;">
     <div class="login-card bg-white">
         <div class="login-header">
-            <i class="bi bi-mortarboard-fill mb-2" style="font-size:2.5rem;color:#e8a020;"></i>
+            <div class="d-flex justify-content-center align-items-center gap-2 mb-2">
+                <span class="bg-white rounded px-2 py-1 d-inline-flex align-items-center gap-2">
+                    <img src="{{ asset('images/logo1.png') }}" alt="Logo 1" style="height:78px;width:auto;">
+                    <img src="{{ asset('images/logo2.png') }}" alt="Logo 2" style="height:78px;width:auto;">
+                </span>
+            </div>
             <h4 class="text-white fw-bold mb-0">WBS Admin Portal</h4>
             <p class="opacity-50 text-white small mb-0">Research Consultation System</p>
         </div>
