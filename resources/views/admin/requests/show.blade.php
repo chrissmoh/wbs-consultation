@@ -62,6 +62,10 @@
                     @endif
                     <dt class="col-5 text-muted">Program</dt>
                     <dd class="col-7">{{ $consultationRequest->student->program }}</dd>
+                    <dt class="col-5 text-muted">Region</dt>
+                    <dd class="col-7">{{ $consultationRequest->student->region ?: '—' }}</dd>
+                    <dt class="col-5 text-muted">District</dt>
+                    <dd class="col-7">{{ $consultationRequest->student->district ?: '—' }}</dd>
                     @if($consultationRequest->student->faculty)
                     <dt class="col-5 text-muted">Faculty</dt>
                     <dd class="col-7">{{ $consultationRequest->student->faculty }}</dd>
@@ -78,6 +82,12 @@
                     <dt class="col-5 text-muted">Year</dt>
                     <dd class="col-7">{{ $consultationRequest->student->enrollment_year }}</dd>
                     @endif
+                    <dt class="col-12 text-muted mt-2 mb-1">Exact location (landmark)</dt>
+                    <dd class="col-12 mb-0">
+                        <div class="p-2 rounded-2 small" style="background:#f8f9fb;">
+                            {{ $consultationRequest->student->location_description ?: '—' }}
+                        </div>
+                    </dd>
                 </dl>
             </div>
         </div>
@@ -129,11 +139,27 @@
                 <div class="row g-3 small">
                     <div class="col-md-6">
                         <div class="text-muted">Research Topic</div>
-                        <div class="fw-semibold">{{ $consultationRequest->researchTopic->name }}</div>
+                        <div class="fw-semibold">{{ $consultationRequest->researchTopic?->name ?? '—' }}</div>
                     </div>
                     <div class="col-md-6">
                         <div class="text-muted">Research Title</div>
                         <div class="fw-semibold">{{ $consultationRequest->research_title }}</div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="text-muted">Research Stage</div>
+                        <div class="fw-semibold">{{ $consultationRequest->research_stage ?: '—' }}</div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="text-muted">Urgency</div>
+                        <div class="fw-semibold text-capitalize">{{ $consultationRequest->urgency_level ?: '—' }}</div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="text-muted">Cover physical consultation charges</div>
+                        <div class="fw-semibold">{{ $consultationRequest->cover_charges ?: '—' }}</div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="text-muted">Preferred communication</div>
+                        <div class="fw-semibold">{{ $consultationRequest->communication_mode ?: '—' }}</div>
                     </div>
                     @if($consultationRequest->current_chapter)
                     <div class="col-md-6">
@@ -196,6 +222,18 @@
                     <div class="col-md-3">
                         <div class="text-muted">Consultant</div>
                         <div class="fw-semibold">{{ $sched->consultant_name }}</div>
+                    </div>
+                    @endif
+                    @if($sched->meeting_link)
+                    <div class="col-12">
+                        <div class="text-muted">Meeting link</div>
+                        <a href="{{ $sched->meeting_link }}" target="_blank" rel="noopener noreferrer" class="fw-semibold small text-break">{{ $sched->meeting_link }}</a>
+                    </div>
+                    @endif
+                    @if($sched->scheduledBy)
+                    <div class="col-md-4">
+                        <div class="text-muted">Scheduled by</div>
+                        <div class="fw-semibold">{{ $sched->scheduledBy->name }}</div>
                     </div>
                     @endif
                     <div class="col-md-3">

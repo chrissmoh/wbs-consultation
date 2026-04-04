@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Announcement;
 use App\Models\ConsultationRequest;
 use App\Models\ConsultationSchedule;
 use App\Models\ConsultationSlot;
@@ -14,15 +15,15 @@ class DashboardController extends Controller
     public function index(): View
     {
         $stats = [
-            'total_requests'   => ConsultationRequest::count(),
-            'pending'          => ConsultationRequest::byStatus('pending')->count(),
-            'under_review'     => ConsultationRequest::byStatus('under_review')->count(),
-            'scheduled'        => ConsultationRequest::byStatus('scheduled')->count(),
-            'completed'        => ConsultationRequest::byStatus('completed')->count(),
-            'cancelled'        => ConsultationRequest::byStatus('cancelled')->count(),
-            'high_urgency'     => ConsultationRequest::urgent()->whereNotIn('status', ['completed', 'cancelled'])->count(),
-            'total_students'   => Student::count(),
-            'available_slots'  => ConsultationSlot::available()->count(),
+            'total_requests' => ConsultationRequest::count(),
+            'pending' => ConsultationRequest::byStatus('pending')->count(),
+            'under_review' => ConsultationRequest::byStatus('under_review')->count(),
+            'scheduled' => ConsultationRequest::byStatus('scheduled')->count(),
+            'completed' => ConsultationRequest::byStatus('completed')->count(),
+            'cancelled' => ConsultationRequest::byStatus('cancelled')->count(),
+            'high_urgency' => ConsultationRequest::urgent()->whereNotIn('status', ['completed', 'cancelled'])->count(),
+            'total_students' => Student::count(),
+            'available_slots' => ConsultationSlot::available()->count(),
         ];
 
         $recentRequests = ConsultationRequest::with(['student', 'researchTopic'])
@@ -48,6 +49,16 @@ class DashboardController extends Controller
             ->pluck('count', 'month')
             ->toArray();
 
-        return view('admin.dashboard', compact('stats', 'recentRequests', 'upcomingSchedules', 'monthlyStats'));
+        $announcementsOnHome = Announcement::forHomePage()->count();
+        $announcementsTotal = Announcement::count();
+
+        return view('admin.dashboard', compact(
+            'stats',
+            'recentRequests',
+            'upcomingSchedules',
+            'monthlyStats',
+            'announcementsOnHome',
+            'announcementsTotal',
+        ));
     }
 }

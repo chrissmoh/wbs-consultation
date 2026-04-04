@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AnnouncementController;
 use App\Http\Controllers\Admin\ConsultationRequestController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ProfileController;
@@ -10,6 +11,7 @@ use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\SlotController;
 use App\Http\Controllers\Admin\StudentController;
 use App\Http\Controllers\Public\ConsultationController;
+use App\Http\Controllers\Public\HomeController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -18,7 +20,7 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 
-Route::get('/', fn() => view('welcome'))->name('home');
+Route::get('/', HomeController::class)->name('home');
 
 Route::prefix('consultation')->name('consultation.')->group(function () {
     Route::get('/request', [ConsultationController::class, 'create'])->name('create');
@@ -35,7 +37,7 @@ Route::prefix('consultation')->name('consultation.')->group(function () {
 |--------------------------------------------------------------------------
 */
 
-require __DIR__ . '/auth.php';
+require __DIR__.'/auth.php';
 
 /*
 |--------------------------------------------------------------------------
@@ -46,6 +48,17 @@ require __DIR__ . '/auth.php';
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'verified'])->group(function () {
 
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    // Announcements (public home page)
+    Route::prefix('announcements')->name('announcements.')->group(function () {
+        Route::get('/', [AnnouncementController::class, 'index'])->name('index');
+        Route::get('/create', [AnnouncementController::class, 'create'])->name('create');
+        Route::post('/', [AnnouncementController::class, 'store'])->name('store');
+        Route::get('/{announcement}/edit', [AnnouncementController::class, 'edit'])->name('edit');
+        Route::put('/{announcement}', [AnnouncementController::class, 'update'])->name('update');
+        Route::delete('/{announcement}', [AnnouncementController::class, 'destroy'])->name('destroy');
+        Route::patch('/{announcement}/toggle-home', [AnnouncementController::class, 'toggleHome'])->name('toggle-home');
+    });
 
     // Consultation Requests
     Route::prefix('requests')->name('requests.')->group(function () {
@@ -112,6 +125,6 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'verified'])->group(
 });
 
 // Redirect authenticated users to admin dashboard
-Route::get('/dashboard', fn() => redirect()->route('admin.dashboard'))
+Route::get('/dashboard', fn () => redirect()->route('admin.dashboard'))
     ->middleware(['auth', 'verified'])
     ->name('dashboard');

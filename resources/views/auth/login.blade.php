@@ -28,6 +28,36 @@
             padding: 2.5rem 2rem 2rem;
             text-align: center;
         }
+        .login-brand-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: .5rem;
+        }
+        .login-w-circle {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-family: Georgia, 'Times New Roman', serif;
+            font-weight: 700;
+            font-size: 1.4rem;
+            color: #fff;
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.45);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+        }
+        .login-brand-logo {
+            height: 64px;
+            width: auto;
+            max-width: 220px;
+            object-fit: contain;
+            filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.2));
+        }
         .form-control:focus {
             border-color: #ed1b24e6;
             box-shadow: 0 0 0 .2rem rgba(26,58,92,.2);
@@ -47,11 +77,11 @@
 <div class="container d-flex justify-content-center align-items-center" style="min-height:100vh;">
     <div class="login-card bg-white">
         <div class="login-header">
-            <div class="d-flex justify-content-center align-items-center gap-2 mb-2">
-                <span class="bg-white rounded px-2 py-1 d-inline-flex align-items-center gap-2">
-                    <img src="{{ asset('images/logo1.png') }}" alt="Logo 1" style="height:78px;width:auto;">
-                    <img src="{{ asset('images/logo2.png') }}" alt="Logo 2" style="height:78px;width:auto;">
-                </span>
+            <div class="login-brand-row">
+                <span class="login-w-circle" aria-hidden="true">W</span>
+                @if(file_exists(public_path('images/logo2.png')))
+                    <img src="{{ asset('images/logo2.png') }}" class="login-brand-logo" width="240" height="72" alt="WBS Consultation">
+                @endif
             </div>
             <h4 class="text-white fw-bold mb-0">WBS Admin Portal</h4>
             <p class="opacity-50 text-white small mb-0">Research Consultation System</p>

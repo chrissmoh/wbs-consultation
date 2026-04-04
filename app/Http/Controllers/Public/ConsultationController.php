@@ -18,11 +18,12 @@ class ConsultationController extends Controller
     public function create(): View
     {
         $topics = ResearchTopic::active()->orderBy('name')->get();
+        $tzRegions = config('tanzania_locations.regions', []);
 
-        return view('public.consultation.create', compact('topics'));
+        return view('public.consultation.create', compact('topics', 'tzRegions'));
     }
 
-    public function store(ConsultationRequestForm $request): \Illuminate\Http\RedirectResponse
+    public function store(ConsultationRequestForm $request): RedirectResponse
     {
         $consultation = $this->service->submitRequest($request->validated());
 
@@ -69,7 +70,7 @@ class ConsultationController extends Controller
         if (! ConsultationRequest::where('reference_number', $ref)->exists()) {
             return back()
                 ->withInput()
-                ->withErrors(['reference' => 'No consultation request found for reference "' . $ref . '". Please check and try again.']);
+                ->withErrors(['reference' => 'No consultation request found for reference "'.$ref.'". Please check and try again.']);
         }
 
         return redirect()->route('consultation.track', $ref);

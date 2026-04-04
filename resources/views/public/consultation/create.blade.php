@@ -307,13 +307,33 @@
                     @enderror
                 </div>
 
+                @php
+                    $oldPhoneLocal = '';
+                    $op = old('phone');
+                    if ($op !== null && $op !== '') {
+                        $od = preg_replace('/\D/', '', (string) $op);
+                        if (str_starts_with($od, '255') && strlen($od) === 12) {
+                            $oldPhoneLocal = substr($od, 3);
+                        } elseif (str_starts_with($od, '0') && strlen($od) === 10) {
+                            $oldPhoneLocal = substr($od, 1);
+                        } elseif (strlen($od) === 9) {
+                            $oldPhoneLocal = $od;
+                        }
+                    }
+                @endphp
                 <div class="col-md-6">
                     <label class="form-label">Phone Number (WhatsApp preferred)</label>
-                    <input type="text" name="phone"
-                           class="form-control @error('phone') is-invalid @enderror"
-                           value="{{ old('phone') }}"
-                           placeholder="e.g. +255">
-                    @error('phone')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    <div class="input-group">
+                        <span class="input-group-text">255</span>
+                        <input type="tel" name="phone" id="wbs-phone"
+                               class="form-control @error('phone') is-invalid @enderror"
+                               value="{{ $oldPhoneLocal }}"
+                               maxlength="9" inputmode="numeric" autocomplete="tel-national"
+                               placeholder="712345678"
+                               aria-describedby="wbs-phone-hint">
+                    </div>
+                    <div id="wbs-phone-hint" class="form-text">Optional. Enter 9 digits after 255 (e.g. 712&nbsp;345&nbsp;678).</div>
+                    @error('phone')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
                 </div>
 
                 {{-- <div class="col-md-4">
@@ -326,23 +346,32 @@
                 </div> --}}
                 <div class="col-md-6">
                     <label class="form-label">Region <span class="required-star">*</span></label>
-                <input type="text" name="region"
-                       class="form-control @error('region') is-invalid @enderror"
-                       value="{{ old('region') }}"
-                       placeholder="e.g., Dar es Salaam, Arusha"
-                       data-required="true">
-                @error('region')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    <select name="region" id="wbs-region"
+                            class="form-select @error('region') is-invalid @enderror"
+                            data-required="true">
+                        <option value="">— Select Region —</option>
+                        @foreach(array_keys($tzRegions ?? []) as $regionName)
+                            <option value="{{ $regionName }}" @selected(old('region') === $regionName)>{{ $regionName }}</option>
+                        @endforeach
+                    </select>
+                    @error('region')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
-                
+
                 <div class="col-md-6">
                     <label class="form-label">District <span class="required-star">*</span></label>
-                <input type="text" name="district"
-                       class="form-control @error('district') is-invalid @enderror"
-                       value="{{ old('district') }}"
-                       placeholder="Your district"
-                       data-required="true">
-                @error('district')<div class="invalid-feedback">{{ $message }}</div>@enderror
-
+                    <select name="district" id="wbs-district"
+                            class="form-select @error('district') is-invalid @enderror"
+                            data-required="true">
+                        <option value="">— Select District —</option>
+                        @php
+                            $oldRegion = old('region');
+                            $oldDistricts = ($oldRegion && isset($tzRegions[$oldRegion])) ? $tzRegions[$oldRegion] : [];
+                        @endphp
+                        @foreach($oldDistricts as $d)
+                            <option value="{{ $d }}" @selected(old('district') === $d)>{{ $d }}</option>
+                        @endforeach
+                    </select>
+                    @error('district')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
                 <div class="col-12">
                 <label class="form-label">Exact Location Description (Nearby Landmark) <span class="required-star">*</span></label>
@@ -421,6 +450,18 @@
                     <option value="Other" {{ old('university') == 'Other' ? 'selected' : '' }}>Other (Specify)</option>
                 </select>
                 @error('university')<div class="invalid-feedback">{{ $message }}</div>@enderror
+            </div>
+
+            <div id="university-other-wrap" class="col-md-12 mt-2 {{ old('university') == 'Other' ? '' : 'd-none' }}">
+                <label class="form-label">Please specify your institution <span class="required-star">*</span></label>
+                <input type="text"
+                       name="university_other"
+                       id="university_other"
+                       class="form-control @error('university_other') is-invalid @enderror"
+                       value="{{ old('university_other') }}"
+                       placeholder="Enter your university or institution name"
+                       data-required="true">
+                @error('university_other')<div class="invalid-feedback">{{ $message }}</div>@enderror
             </div>
 
             <div class="row g-3">
@@ -640,8 +681,11 @@
 @push('scripts')
 <script>
 (function () {
+    var WBS_TZ_LOCATIONS = @json($tzRegions ?? []);
+
     /* ── State ─────────────────────────────────────────── */
     var currentStep = 1;
+    var wbsLastStep1Error = '';
 
     /* Required field names keyed by step */
     var required = {
@@ -653,7 +697,7 @@
     /* ── Step navigation ────────────────────────────────── */
     window.wbsNext = function (from) {
         if (!wbsValidate(from)) {
-            wbsShowToast('Please fill in all required fields to continue.');
+            wbsShowToast(wbsLastStep1Error || 'Please fill in all required fields to continue.');
             return;
         }
         wbsGoto(from + 1);
@@ -700,8 +744,23 @@
         document.getElementById('rev-title').textContent   = v('research_title');
     }
 
+    function wbsIsValidEmail(s) {
+        var t = String(s).trim();
+        if (!t) return false;
+        return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(t);
+    }
+
+    function wbsNormalizeTzPhone(raw) {
+        var d = String(raw).replace(/\D/g, '');
+        if (d.length === 9) return '255' + d;
+        if (d.length === 10 && d.charAt(0) === '0') return '255' + d.slice(1);
+        if (d.length === 12 && d.indexOf('255') === 0) return d;
+        return d;
+    }
+
     /* ── Client-side validation ─────────────────────────── */
     function wbsValidate(step) {
+        wbsLastStep1Error = '';
         var ok = true;
         var fields = required[step] || [];
 
@@ -718,6 +777,27 @@
                 ok = false;
             }
         });
+
+        if (ok && step === 1) {
+            var emailEl = panel.querySelector('[name="email"]');
+            if (emailEl && emailEl.value.trim() && !wbsIsValidEmail(emailEl.value)) {
+                emailEl.classList.add('is-invalid');
+                ok = false;
+                wbsLastStep1Error = 'Please enter a valid email address.';
+            }
+        }
+
+        if (ok && step === 1) {
+            var phoneEl = panel.querySelector('[name="phone"]');
+            if (phoneEl && phoneEl.value.trim()) {
+                var norm = wbsNormalizeTzPhone(phoneEl.value);
+                if (!/^255[0-9]{9}$/.test(norm)) {
+                    phoneEl.classList.add('is-invalid');
+                    ok = false;
+                    wbsLastStep1Error = 'Phone must be 9 digits after 255 (e.g. 712345678).';
+                }
+            }
+        }
 
         return ok;
     }
@@ -781,7 +861,7 @@
         var stepMap = {
             1: ['full_name', 'email', 'program', 'region', 'district', 'location_description', 'phone', 'matric_number',
                 'enrollment_year', 'faculty', 'university', 'supervisor_name'],
-            2: ['university', 'research_stage', 'research_title', 'consultation_purpose',
+            2: ['university', 'university_other', 'research_stage', 'research_title', 'consultation_purpose',
                 'current_chapter', 'student_message'],
             3: ['preferred_date', 'preferred_time', 'urgency_level', 'cover_charges', 'communication_mode'],
         };
@@ -799,9 +879,85 @@
         }
     }
 
+    /* ── University "Other" toggle ──────────────────────── */
+    function wbsInitUniversityOther() {
+        var uniSelect = document.querySelector('[name="university"]');
+        var uniWrap   = document.getElementById('university-other-wrap');
+        var uniInput  = document.getElementById('university_other');
+
+        function sync() {
+            if (uniSelect.value === 'Other') {
+                uniWrap.classList.remove('d-none');
+                if (required[2].indexOf('university_other') === -1) {
+                    required[2].push('university_other');
+                }
+            } else {
+                uniWrap.classList.add('d-none');
+                uniInput.value = '';
+                uniInput.classList.remove('is-invalid');
+                var idx = required[2].indexOf('university_other');
+                if (idx !== -1) required[2].splice(idx, 1);
+            }
+        }
+
+        uniSelect.addEventListener('change', sync);
+        sync(); /* apply on page load for old() restoration */
+    }
+
+    /* ── Tanzania region → district cascading ───────────── */
+    function wbsInitTzLocations() {
+        var regionSel = document.getElementById('wbs-region');
+        var districtSel = document.getElementById('wbs-district');
+        if (!regionSel || !districtSel || typeof WBS_TZ_LOCATIONS !== 'object' || WBS_TZ_LOCATIONS === null) {
+            return;
+        }
+
+        function fillDistricts(region, preserveSelection) {
+            var keep = preserveSelection ? districtSel.value : '';
+            districtSel.innerHTML = '';
+            var opt0 = document.createElement('option');
+            opt0.value = '';
+            opt0.textContent = '— Select District —';
+            districtSel.appendChild(opt0);
+
+            var list = (region && WBS_TZ_LOCATIONS[region]) ? WBS_TZ_LOCATIONS[region] : [];
+            list.forEach(function (name) {
+                var o = document.createElement('option');
+                o.value = name;
+                o.textContent = name;
+                districtSel.appendChild(o);
+            });
+
+            if (keep && list.indexOf(keep) !== -1) {
+                districtSel.value = keep;
+            } else {
+                districtSel.value = '';
+            }
+        }
+
+        regionSel.addEventListener('change', function () {
+            fillDistricts(regionSel.value, false);
+        });
+
+        if (regionSel.value) {
+            fillDistricts(regionSel.value, true);
+        }
+    }
+
+    function wbsInitPhoneDigitsOnly() {
+        var phoneEl = document.getElementById('wbs-phone');
+        if (!phoneEl) return;
+        phoneEl.addEventListener('input', function () {
+            phoneEl.value = phoneEl.value.replace(/\D/g, '').slice(0, 9);
+        });
+    }
+
     /* ── Init ────────────────────────────────────────────── */
     document.addEventListener('DOMContentLoaded', function () {
         wbsInitUrgency();
+        wbsInitUniversityOther();
+        wbsInitTzLocations();
+        wbsInitPhoneDigitsOnly();
         wbsRestoreStep();   /* jump to error step on server-side re-render */
     });
 }());
