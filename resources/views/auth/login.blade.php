@@ -8,12 +8,20 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
+        html { min-height: 100%; }
         body {
             font-family: 'Inter', sans-serif;
-            background: linear-gradient(135deg, #ed1b24e6 0%, #ed1b24e6 100%);
+            margin: 0;
             min-height: 100vh;
             display: flex;
             align-items: center;
+            background-color: #1a1a1a;
+            background-image: linear-gradient(rgba(0, 0, 0, 0.42), rgba(0, 0, 0, 0.42)),
+                url("{{ asset('images/login.png') }}");
+            background-position: center;
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
         }
         .login-card {
             border: none;
