@@ -8,95 +8,249 @@
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
 
     <style>
         :root {
-            --sidebar-width: 260px;
-            --wbs-primary:#ed1b24;
-            --wbs-accent:  #f5eee2;
-            --wbs-sidebar-bg:#ed1b24;
+            --admin-sidebar-width: 256px;
+            --wbs-primary: #d91f2a;
+            --wbs-primary-deep: #8f1520;
+            --wbs-navy: #0c1f33;
+            --wbs-accent: #f5eee2;
+            --wbs-accent-gold: #e8a020;
+            --admin-page-bg: #eef1f6;
+            --admin-card-radius: 1rem;
         }
         * { box-sizing: border-box; }
-        body { font-family: 'Inter', sans-serif; background: #f0f2f5; overflow-x: hidden; }
+        body.layout-admin {
+            font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+            background: var(--admin-page-bg);
+            overflow-x: hidden;
+            color: #1e293b;
+        }
 
-        /* Sidebar */
-        #sidebar {
-            width: var(--sidebar-width);
-            min-height: 100vh;
-            background: var(--wbs-sidebar-bg);
+        /* Admin sidebar — full-height flex column; inner scroll for nav */
+        #admin-sidebar {
+            width: var(--admin-sidebar-width);
+            height: 100vh;
+            max-height: 100vh;
             position: fixed;
-            top: 0; left: 0;
-            z-index: 1000;
-            transition: transform .25s ease;
+            top: 0;
+            left: 0;
+            z-index: 1040;
             display: flex;
             flex-direction: column;
+            background: linear-gradient(180deg, #c91822 0%, #9b1420 45%, #6f0f18 100%);
+            box-shadow: 4px 0 24px rgba(12, 31, 51, 0.18);
+            transition: transform .3s cubic-bezier(.4, 0, .2, 1);
         }
-        #sidebar .sidebar-brand {
-            padding: 1.25rem 1.5rem;
-            border-bottom: 1px solid rgba(255,255,255,.1);
+        #admin-sidebar .admin-sidebar-brand {
+            flex-shrink: 0;
+            padding: 0.7rem 0.85rem;
+            border-bottom: 1px solid rgba(255,255,255,.12);
             text-decoration: none;
+            transition: background .2s;
         }
-        #sidebar .brand-logo { font-size: 1.3rem; font-weight: 700; color: #fff; letter-spacing: -.5px; }
-        #sidebar .brand-sub  { font-size: .7rem; color: var(--wbs-accent); text-transform: uppercase; letter-spacing: 1px; }
+        #admin-sidebar .admin-sidebar-brand--wordmark {
+            padding: 0.5rem 0.7rem 0.45rem;
+        }
+        #admin-sidebar .admin-sidebar-brand:hover {
+            background: rgba(255,255,255,.06);
+        }
+        #admin-sidebar .brand-logo { font-size: 1.25rem; font-weight: 800; color: #fff; letter-spacing: -.03em; }
+        #admin-sidebar .brand-sub  { font-size: .62rem; color: rgba(245, 238, 226, .85); text-transform: uppercase; letter-spacing: .12em; font-weight: 600; line-height: 1.2; }
 
-        #sidebar .nav-section {
-            padding: .5rem 1rem .25rem;
-            font-size: .65rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 1.2px;
-            color: rgba(255,255,255,.3);
-            margin-top: .5rem;
+        /* Full-width brand wordmark (logo2.png); tight mat = less dead space, still readable */
+        .admin-brand-logo-mat {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            border-radius: 8px;
+            padding: 5px 8px;
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.45);
         }
-        #sidebar .nav-link {
-            color: rgba(255,255,255,.7);
-            padding: .55rem 1.25rem;
-            border-radius: .5rem;
-            margin: .1rem .5rem;
-            font-size: .875rem;
+        .admin-brand-logo-img {
+            display: block;
+            width: auto;
+            max-width: 100%;
+            max-height: 56px;
+            height: auto;
+            object-fit: contain;
+            object-position: center center;
+            filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.1));
+        }
+        #admin-sidebar .admin-sidebar-brand--wordmark .brand-sub {
+            text-align: center;
+            width: 100%;
+            margin-top: 0.1rem;
+        }
+        /* Compact logo badge for footer + topbar (horizontal mark, not initials) */
+        .admin-user-mark {
+            flex-shrink: 0;
+            display: block;
+            max-height: 40px;
+            max-width: 112px;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            object-position: left center;
+            border-radius: 10px;
+            padding: 4px 8px;
+            background: rgba(255, 255, 255, 0.96);
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.18);
+        }
+        .admin-sidebar-footer .admin-user-mark {
+            max-height: 32px;
+            max-width: 100px;
+            padding: 2px 5px;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 1px 8px rgba(0, 0, 0, 0.18);
+        }
+        #admin-topbar .admin-user-mark {
+            max-height: 40px;
+            max-width: 108px;
+            border: 1px solid rgba(15, 39, 68, 0.1);
+            box-shadow: 0 2px 8px rgba(12, 31, 51, 0.08);
+        }
+
+        /* Scrollable nav — flex:1 + min-height:0 enables overflow inside column flex */
+        #admin-sidebar-scroll {
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow-y: auto;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior: contain;
+            padding: 0.15rem 0 0.45rem;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255,255,255,.4) rgba(0,0,0,.12);
+        }
+        #admin-sidebar-scroll::-webkit-scrollbar { width: 6px; }
+        #admin-sidebar-scroll::-webkit-scrollbar-track {
+            background: rgba(0,0,0,.12);
+            border-radius: 8px;
+            margin: 4px 0;
+        }
+        #admin-sidebar-scroll::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, rgba(255,255,255,.45), rgba(255,255,255,.2));
+            border-radius: 8px;
+        }
+        #admin-sidebar-scroll::-webkit-scrollbar-thumb:hover {
+            background: rgba(255,255,255,.5);
+        }
+
+        #admin-sidebar .admin-sidebar-footer {
+            flex-shrink: 0;
+            padding: 0.5rem 0.75rem;
+            border-top: 1px solid rgba(255,255,255,.12);
+            background: rgba(0,0,0,.12);
+        }
+
+        #admin-sidebar .nav-section {
+            padding: 0.4rem 0.75rem 0.15rem;
+            font-size: 0.58rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: rgba(255,255,255,.38);
+            margin-top: 0.12rem;
+        }
+        #admin-sidebar .nav-section:first-child { margin-top: 0; padding-top: 0.2rem; }
+
+        #admin-sidebar .nav-link {
+            position: relative;
+            color: rgba(255,255,255,.82);
+            padding: 0.4rem 0.75rem 0.4rem 0.85rem;
+            min-height: 2.35rem;
+            border-radius: 0.45rem;
+            margin: 0.04rem 0.5rem;
+            font-size: 0.8125rem;
+            font-weight: 500;
             display: flex;
             align-items: center;
-            gap: .65rem;
-            transition: background .15s, color .15s;
+            gap: 0.55rem;
+            transition: background .2s ease, color .2s ease, transform .15s ease;
         }
-        #sidebar .nav-link:hover,
-        #sidebar .nav-link.active {
-            background: rgba(255,255,255,.1);
+        #admin-sidebar .nav-link:hover {
+            background: rgba(255,255,255,.12);
             color: #fff;
         }
-        #sidebar .nav-link.active { background: var(--wbs-accent); color: #000 !important; font-weight: 600; }
-        #sidebar .nav-link i { font-size: 1rem; width: 1.25rem; text-align: center; flex-shrink: 0; }
+        #admin-sidebar .nav-link.active {
+            background: var(--wbs-accent);
+            color: #1a1206 !important;
+            font-weight: 700;
+            box-shadow: 0 2px 8px rgba(0,0,0,.16);
+        }
+        #admin-sidebar .nav-link.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 3px;
+            height: 60%;
+            background: var(--wbs-accent-gold);
+            border-radius: 0 4px 4px 0;
+        }
+        #admin-sidebar .nav-link i { font-size: 0.98rem; width: 1.2rem; text-align: center; flex-shrink: 0; opacity: .95; }
+
+        /* Mobile overlay */
+        #admin-sidebar-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(12, 31, 51, 0.45);
+            z-index: 1035;
+            opacity: 0;
+            transition: opacity .3s ease;
+            backdrop-filter: blur(2px);
+        }
+        #admin-sidebar-backdrop.show {
+            display: block;
+            opacity: 1;
+        }
 
         /* Top bar */
-        #topbar {
-            margin-left: var(--sidebar-width);
+        #admin-topbar {
+            margin-left: var(--admin-sidebar-width);
             background: #fff;
-            border-bottom: 1px solid #e2e8f0;
-            padding: .75rem 1.5rem;
+            border-bottom: 1px solid rgba(15, 39, 68, 0.08);
+            padding: .85rem 1.5rem;
             display: flex;
             align-items: center;
             justify-content: space-between;
             position: sticky;
             top: 0;
             z-index: 900;
+            box-shadow: 0 1px 0 rgba(255,255,255,.8), 0 8px 24px rgba(12, 31, 51, 0.06);
         }
 
         /* Main content */
-        #main-content {
-            margin-left: var(--sidebar-width);
-            padding: 1.75rem;
-            min-height: calc(100vh - 57px);
+        #admin-main-content {
+            margin-left: var(--admin-sidebar-width);
+            padding: 1.5rem 1.75rem 2.5rem;
+            min-height: calc(100vh - 60px);
+            max-width: 1600px;
         }
 
         /* Cards */
         .stat-card {
-            border: none;
-            border-radius: .75rem;
-            box-shadow: 0 1px 4px rgba(0,0,0,.08);
-            transition: transform .15s, box-shadow .15s;
+            border: 1px solid rgba(15, 39, 68, 0.06);
+            border-radius: var(--admin-card-radius);
+            box-shadow: 0 4px 20px rgba(12, 31, 51, 0.05);
+            transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+            background: #fff;
         }
-        .stat-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,.12); }
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 32px rgba(12, 31, 51, 0.1);
+            border-color: rgba(217, 31, 42, 0.12);
+        }
 
         /* Badges */
         .badge-pending     { background: #fef3c7; color: #92400e; }
@@ -114,36 +268,65 @@
         /* Tables */
         .table-hover tbody tr:hover { background: #f8faff; }
         .page-header { margin-bottom: 1.5rem; }
-        .page-header h1 { font-size: 1.4rem; font-weight: 700; color: var(--wbs-primary); }
+        .page-header h1 { font-size: 1.45rem; font-weight: 800; color: var(--wbs-navy); letter-spacing: -0.02em; }
 
         /* Responsive */
-        @media (max-width: 768px) {
-            #sidebar { transform: translateX(-100%); }
-            #sidebar.open { transform: translateX(0); }
-            #topbar, #main-content { margin-left: 0; }
+        @media (max-width: 991.98px) {
+            #admin-sidebar { transform: translateX(-100%); box-shadow: none; }
+            #admin-sidebar.open { transform: translateX(0); box-shadow: 8px 0 32px rgba(0,0,0,.25); }
+            #admin-topbar, #admin-main-content { margin-left: 0; }
+            #admin-main-content { padding: 1.25rem 1rem 2rem; }
         }
     </style>
     @stack('styles')
 </head>
-<body>
+<body class="layout-admin">
 
-{{-- Sidebar --}}
-<nav id="sidebar">
-    <a href="{{ route('admin.dashboard') }}" class="sidebar-brand d-flex align-items-center gap-2 text-decoration-none">
-        <span class="bg-white rounded px-2 py-1 d-inline-flex align-items-center gap-2">
-            <img src="{{ asset('images/logo1.png') }}" alt="Logo 1" style="height:56px;width:auto;">
-            <img src="{{ asset('images/logo2.png') }}" alt="Logo 2" style="height:56px;width:auto;">
-        </span>
-        <div>
-            <div class="brand-logo">WBS</div>
-            <div class="brand-sub">Admin Panel</div>
-        </div>
+<div id="admin-sidebar-backdrop" class="d-lg-none" aria-hidden="true"></div>
+
+@php
+    $adminHasLogo2 = file_exists(public_path('images/logo2.png'));
+@endphp
+
+{{-- Admin sidebar (namespaced — unrelated to public site navigation) --}}
+<nav id="admin-sidebar" aria-label="Admin navigation">
+    <a href="{{ route('admin.dashboard') }}" class="admin-sidebar-brand d-flex flex-column text-decoration-none {{ $adminHasLogo2 ? 'admin-sidebar-brand--wordmark align-items-center gap-1' : 'align-items-stretch gap-2' }}">
+        @if($adminHasLogo2)
+            <div class="admin-brand-logo-mat">
+                <img src="{{ asset('images/logo2.png') }}"
+                     alt="WBS Consultation"
+                     width="240"
+                     height="56"
+                     class="admin-brand-logo-img">
+            </div>
+            <div class="brand-sub">Administration</div>
+        @elseif(file_exists(public_path('images/wbs-brand.svg')))
+            <div class="d-flex align-items-center gap-2">
+                <img src="{{ asset('images/wbs-brand.svg') }}" alt="" width="148" height="40" class="d-block" style="filter: drop-shadow(0 2px 6px rgba(0,0,0,.2));">
+                <div class="lh-sm">
+                    <div class="brand-logo">WBS</div>
+                    <div class="brand-sub">Admin</div>
+                </div>
+            </div>
+        @else
+            <div class="d-flex align-items-center gap-2">
+                <span class="rounded-3 d-inline-flex align-items-center justify-content-center fw-bold text-white"
+                      style="width:44px;height:44px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.2);">W</span>
+                <div class="lh-sm">
+                    <div class="brand-logo">WBS</div>
+                    <div class="brand-sub">Admin</div>
+                </div>
+            </div>
+        @endif
     </a>
 
-    <div class="flex-grow-1 overflow-auto py-2">
+    <div id="admin-sidebar-scroll">
         <div class="nav-section">Overview</div>
         <a href="{{ route('admin.dashboard') }}" class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
             <i class="bi bi-speedometer2"></i> Dashboard
+        </a>
+        <a href="{{ route('admin.announcements.index') }}" class="nav-link {{ request()->routeIs('admin.announcements.*') ? 'active' : '' }}">
+            <i class="bi bi-megaphone"></i> Announcements
         </a>
 
         <div class="nav-section">Consultations</div>
@@ -189,12 +372,21 @@
         </form>
     </div>
 
-    <div class="px-3 py-2 border-top" style="border-color: rgba(255,255,255,.1) !important;">
+    <div class="admin-sidebar-footer">
         <div class="d-flex align-items-center gap-2">
-            <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold"
-                 style="width:34px;height:34px;background:var(--wbs-accent);color:#000 !important;font-size:.8rem;">
-                {{ strtoupper(substr(auth()->user()->name ?? 'A', 0, 2)) }}
-            </div>
+            @if($adminHasLogo2)
+                <img src="{{ asset('images/logo2.png') }}"
+                     alt=""
+                     width="120"
+                     height="40"
+                     class="admin-user-mark"
+                     aria-hidden="true">
+            @else
+                <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold"
+                     style="width:34px;height:34px;background:var(--wbs-accent);color:#000 !important;font-size:.8rem;">
+                    {{ strtoupper(substr(auth()->user()->name ?? 'A', 0, 2)) }}
+                </div>
+            @endif
             <div>
                 <div class="text-white small fw-semibold">{{ auth()->user()->name ?? 'Admin' }}</div>
                 <div style="color:rgba(255,255,255,.4);font-size:.7rem;">{{ auth()->user()->role ?? 'admin' }}</div>
@@ -203,10 +395,10 @@
     </div>
 </nav>
 
-{{-- Topbar --}}
-<div id="topbar">
+{{-- Admin topbar --}}
+<div id="admin-topbar">
     <div class="d-flex align-items-center gap-3">
-        <button class="btn btn-sm btn-outline-secondary d-md-none" id="sidebarToggle">
+        <button type="button" class="btn btn-sm btn-outline-secondary d-lg-none" id="admin-sidebar-toggle" aria-controls="admin-sidebar" aria-expanded="false" aria-label="Toggle admin menu">
             <i class="bi bi-list fs-5"></i>
         </button>
         <nav aria-label="breadcrumb">
@@ -227,11 +419,22 @@
         <div class="dropdown">
             <button class="btn p-0 border-0 d-flex align-items-center gap-2"
                     id="userDropdown" data-bs-toggle="dropdown"
-                    aria-expanded="false" style="background:transparent;">
-                <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold"
-                     style="width:36px;height:36px;background:var(--wbs-primary);color:#fff;font-size:.8rem;flex-shrink:0;">
-                    {{ strtoupper(substr(auth()->user()->name ?? 'A', 0, 2)) }}
-                </div>
+                    aria-expanded="false"
+                    style="background:transparent;"
+                    aria-label="Account menu, {{ auth()->user()->name ?? 'Admin' }}">
+                @if($adminHasLogo2)
+                    <img src="{{ asset('images/logo2.png') }}"
+                         alt=""
+                         width="108"
+                         height="40"
+                         class="admin-user-mark"
+                         aria-hidden="true">
+                @else
+                    <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold"
+                         style="width:36px;height:36px;background:var(--wbs-primary);color:#fff;font-size:.8rem;flex-shrink:0;">
+                        {{ strtoupper(substr(auth()->user()->name ?? 'A', 0, 2)) }}
+                    </div>
+                @endif
                 <span class="d-none d-lg-block small fw-semibold text-dark">
                     {{ auth()->user()->name ?? 'Admin' }}
                 </span>
@@ -321,7 +524,7 @@
 </style>
 
 {{-- Main --}}
-<main id="main-content">
+<main id="admin-main-content">
     @if(session('success'))
         <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
             <i class="bi bi-check-circle-fill me-2"></i>{{ session('success') }}
@@ -346,9 +549,34 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-    document.getElementById('sidebarToggle')?.addEventListener('click', function() {
-        document.getElementById('sidebar').classList.toggle('open');
+(function () {
+    var sidebar = document.getElementById('admin-sidebar');
+    var toggle = document.getElementById('admin-sidebar-toggle');
+    var backdrop = document.getElementById('admin-sidebar-backdrop');
+
+    function setOpen(open) {
+        if (!sidebar) return;
+        sidebar.classList.toggle('open', open);
+        if (backdrop) {
+            backdrop.classList.toggle('show', open);
+            backdrop.setAttribute('aria-hidden', open ? 'false' : 'true');
+        }
+        if (toggle) toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        document.body.style.overflow = open ? 'hidden' : '';
+    }
+
+    toggle?.addEventListener('click', function () {
+        setOpen(!sidebar.classList.contains('open'));
     });
+
+    backdrop?.addEventListener('click', function () {
+        setOpen(false);
+    });
+
+    window.addEventListener('resize', function () {
+        if (window.innerWidth >= 992) setOpen(false);
+    });
+})();
 </script>
 @stack('scripts')
 </body>

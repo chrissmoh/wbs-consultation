@@ -23,20 +23,20 @@ class ConsultationService
             $researchTopicId = $this->resolveResearchTopicId($data);
 
             $consultationRequest = ConsultationRequest::create([
-                'reference_number'     => ConsultationRequest::generateReferenceNumber(),
-                'student_id'           => $student->id,
-                'research_topic_id'    => $researchTopicId,
-                'research_stage'       => $data['research_stage'] ?? null,
-                'research_title'       => $data['research_title'],
+                'reference_number' => ConsultationRequest::generateReferenceNumber(),
+                'student_id' => $student->id,
+                'research_topic_id' => $researchTopicId,
+                'research_stage' => $data['research_stage'] ?? null,
+                'research_title' => $data['research_title'],
                 'consultation_purpose' => $data['consultation_purpose'],
-                'current_chapter'      => $data['current_chapter'] ?? null,
-                'preferred_date'       => $data['preferred_date'] ?? null,
-                'preferred_time'       => $data['preferred_time'] ?? null,
-                'urgency_level'        => $data['urgency_level'],
-                'cover_charges'        => $data['cover_charges'] ?? null,
-                'communication_mode'   => $data['communication_mode'] ?? null,
-                'student_message'      => $data['student_message'] ?? null,
-                'status'               => 'pending',
+                'current_chapter' => $data['current_chapter'] ?? null,
+                'preferred_date' => $data['preferred_date'] ?? null,
+                'preferred_time' => $data['preferred_time'] ?? null,
+                'urgency_level' => $data['urgency_level'],
+                'cover_charges' => $data['cover_charges'] ?? null,
+                'communication_mode' => $data['communication_mode'] ?? null,
+                'student_message' => $data['student_message'] ?? null,
+                'status' => 'pending',
             ]);
 
             $this->logNotification($consultationRequest, 'confirmation');
@@ -53,15 +53,17 @@ class ConsultationService
         return Student::updateOrCreate(
             ['email' => $data['email']],
             [
-                'full_name'       => $data['full_name'],
-                'phone'           => $data['phone'] ?? null,
-                'matric_number'   => $data['matric_number'] ?? null,
-                'program'         => $data['program'],
-                'region'          => $data['region'] ?? null,
-                'district'        => $data['district'] ?? null,
+                'full_name' => $data['full_name'],
+                'phone' => $data['phone'] ?? null,
+                'matric_number' => $data['matric_number'] ?? null,
+                'program' => $data['program'],
+                'region' => $data['region'] ?? null,
+                'district' => $data['district'] ?? null,
                 'location_description' => $data['location_description'] ?? null,
-                'faculty'         => $data['faculty'] ?? null,
-                'university'      => $data['university'] ?? null,
+                'faculty' => $data['faculty'] ?? null,
+                'university' => ($data['university'] === 'Other' && ! empty($data['university_other']))
+                                     ? $data['university_other']
+                                     : ($data['university'] ?? null),
                 'supervisor_name' => $data['supervisor_name'] ?? null,
                 'enrollment_year' => $data['enrollment_year'] ?? null,
             ]
@@ -103,17 +105,17 @@ class ConsultationService
 
             $schedule = ConsultationSchedule::create([
                 'consultation_request_id' => $consultationRequest->id,
-                'consultation_slot_id'    => $slot->id,
-                'consultant_name'         => $data['consultant_name'] ?? null,
-                'meeting_link'            => $data['meeting_link'] ?? null,
-                'status'                  => 'scheduled',
-                'scheduled_by'            => Auth::id(),
+                'consultation_slot_id' => $slot->id,
+                'consultant_name' => $data['consultant_name'] ?? null,
+                'meeting_link' => $data['meeting_link'] ?? null,
+                'status' => 'scheduled',
+                'scheduled_by' => Auth::id(),
             ]);
 
             $slot->increment('booked_count');
 
             $consultationRequest->update([
-                'status'      => 'scheduled',
+                'status' => 'scheduled',
                 'reviewed_by' => Auth::id(),
                 'reviewed_at' => now(),
             ]);
@@ -131,9 +133,9 @@ class ConsultationService
     {
         DB::transaction(function () use ($schedule, $data) {
             $schedule->update([
-                'status'       => 'completed',
+                'status' => 'completed',
                 'session_notes' => $data['session_notes'] ?? null,
-                'outcome'      => $data['outcome'] ?? null,
+                'outcome' => $data['outcome'] ?? null,
                 'completed_at' => now(),
             ]);
 
@@ -159,7 +161,7 @@ class ConsultationService
             }
 
             $consultationRequest->update([
-                'status'      => 'cancelled',
+                'status' => 'cancelled',
                 'admin_notes' => $reason,
                 'reviewed_by' => Auth::id(),
                 'reviewed_at' => now(),
@@ -177,30 +179,30 @@ class ConsultationService
         $student = $request->student;
 
         $subjects = [
-            'confirmation'  => "Consultation Request Received – {$request->reference_number}",
-            'reminder'      => "Reminder: Your Consultation is Tomorrow – {$request->reference_number}",
+            'confirmation' => "Consultation Request Received – {$request->reference_number}",
+            'reminder' => "Reminder: Your Consultation is Tomorrow – {$request->reference_number}",
             'status_update' => "Consultation Update – {$request->reference_number}",
-            'cancellation'  => "Consultation Cancelled – {$request->reference_number}",
-            'completion'    => "Consultation Completed – {$request->reference_number}",
+            'cancellation' => "Consultation Cancelled – {$request->reference_number}",
+            'completion' => "Consultation Completed – {$request->reference_number}",
         ];
 
         $bodies = [
-            'confirmation'  => "Dear {$student->full_name}, your consultation request has been received. Reference: {$request->reference_number}.",
-            'reminder'      => "Dear {$student->full_name}, your consultation is scheduled for tomorrow. Reference: {$request->reference_number}.",
-            'status_update' => "Dear {$student->full_name}, the status of your consultation request {$request->reference_number} has been updated to: " . ucfirst(str_replace('_', ' ', $request->status)) . ".",
-            'cancellation'  => "Dear {$student->full_name}, your consultation request {$request->reference_number} has been cancelled.",
-            'completion'    => "Dear {$student->full_name}, your consultation {$request->reference_number} has been completed. Thank you.",
+            'confirmation' => "Dear {$student->full_name}, your consultation request has been received. Reference: {$request->reference_number}.",
+            'reminder' => "Dear {$student->full_name}, your consultation is scheduled for tomorrow. Reference: {$request->reference_number}.",
+            'status_update' => "Dear {$student->full_name}, the status of your consultation request {$request->reference_number} has been updated to: ".ucfirst(str_replace('_', ' ', $request->status)).'.',
+            'cancellation' => "Dear {$student->full_name}, your consultation request {$request->reference_number} has been cancelled.",
+            'completion' => "Dear {$student->full_name}, your consultation {$request->reference_number} has been completed. Thank you.",
         ];
 
         return NotificationLog::create([
             'consultation_request_id' => $request->id,
-            'type'                    => $type,
-            'channel'                 => 'email',
-            'recipient_email'         => $student->email,
-            'recipient_name'          => $student->full_name,
-            'subject'                 => $subjects[$type] ?? 'WBS Consultation Notification',
-            'body'                    => $bodies[$type] ?? '',
-            'status'                  => 'pending',
+            'type' => $type,
+            'channel' => 'email',
+            'recipient_email' => $student->email,
+            'recipient_name' => $student->full_name,
+            'subject' => $subjects[$type] ?? 'WBS Consultation Notification',
+            'body' => $bodies[$type] ?? '',
+            'status' => 'pending',
         ]);
     }
 }

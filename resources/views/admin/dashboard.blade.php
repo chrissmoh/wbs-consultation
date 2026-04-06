@@ -6,34 +6,76 @@
 
 @push('styles')
 <style>
-    .stat-card .stat-number { font-size: 2rem; font-weight: 700; line-height: 1; }
-    .stat-card .stat-label  { font-size: .8rem; color: #6b7280; font-weight: 500; margin-top: .25rem; }
-    .stat-card .stat-icon   {
-        width: 48px; height: 48px;
-        border-radius: .75rem;
-        display: flex; align-items: center; justify-content: center;
-        font-size: 1.3rem;
+    .dash-hero {
+        background: linear-gradient(120deg, #fff 0%, #faf7f2 45%, #f5f0eb 100%);
+        border: 1px solid rgba(15, 39, 68, 0.07);
+        border-radius: var(--admin-card-radius, 1rem);
+        padding: 1.35rem 1.5rem;
+        margin-bottom: 1.75rem;
+        box-shadow: 0 4px 24px rgba(12, 31, 51, 0.04);
+    }
+    .dash-hero h1 { font-size: 1.5rem; font-weight: 800; color: var(--wbs-navy, #0c1f33); letter-spacing: -.02em; }
+    .dash-hero .dash-date {
+        font-size: .82rem;
+        color: #64748b;
+        font-weight: 600;
+        padding: .35rem .85rem;
+        background: #fff;
+        border-radius: 2rem;
+        border: 1px solid rgba(15, 39, 68, 0.08);
     }
 
-    .row-clickable { cursor: pointer; }
+    .stat-card .stat-number { font-size: 1.85rem; font-weight: 800; line-height: 1; color: var(--wbs-navy, #0c1f33); letter-spacing: -.02em; }
+    .stat-card .stat-label  { font-size: .78rem; color: #64748b; font-weight: 600; margin-top: .35rem; }
+    .stat-card .stat-icon   {
+        width: 48px; height: 48px;
+        border-radius: .85rem;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.25rem;
+    }
 
-    /* 🔴 Red icon variants */
-    .si-1 { background: #fdecea; color: #ed1b24; }
-    .si-2 { background: #fdecea; color: #c4121a; }
-    .si-3 { background: #fdecea; color: #b71c1c; }
-    .si-4 { background: #fdecea; color: #ed1b24; }
-    .si-5 { background: #fdecea; color: #c4121a; }
-    .si-6 { background: #fdecea; color: #b71c1c; }
-    .si-7 { background: #fdecea; color: #ed1b24; }
-    .si-8 { background: #fdecea; color: #c4121a; }
-    .si-9 { background: #fdecea; color: #b71c1c; }
+    .row-clickable { cursor: pointer; transition: background .15s ease; }
+    .row-clickable:hover { background: rgba(217, 31, 42, 0.04) !important; }
+
+    .si-1 { background: linear-gradient(135deg, #fef2f2, #fee2e2); color: #b91c1c; }
+    .si-2 { background: linear-gradient(135deg, #fffbeb, #fef3c7); color: #b45309; }
+    .si-3 { background: linear-gradient(135deg, #eff6ff, #dbeafe); color: #1d4ed8; }
+    .si-4 { background: linear-gradient(135deg, #f5f3ff, #ede9fe); color: #5b21b6; }
+    .si-5 { background: linear-gradient(135deg, #ecfdf5, #d1fae5); color: #047857; }
+    .si-6 { background: linear-gradient(135deg, #fef2f2, #fecaca); color: #991b1b; }
+    .si-7 { background: linear-gradient(135deg, #fff7ed, #ffedd5); color: #c2410c; }
+    .si-8 { background: linear-gradient(135deg, #f0fdf4, #dcfce7); color: #15803d; }
+    .si-9 { background: linear-gradient(135deg, #f8fafc, #e2e8f0); color: #334155; }
+
+    .dash-panel {
+        border: 1px solid rgba(15, 39, 68, 0.06);
+        border-radius: var(--admin-card-radius, 1rem);
+        box-shadow: 0 4px 24px rgba(12, 31, 51, 0.05);
+        overflow: hidden;
+        background: #fff;
+    }
+    .dash-panel .card-header {
+        background: linear-gradient(180deg, #fafbfc 0%, #fff 100%) !important;
+        border-bottom: 1px solid rgba(15, 39, 68, 0.06) !important;
+    }
 </style>
 @endpush
 
 @section('content')
-<div class="page-header">
-    <h1><i class="bi bi-speedometer2 me-2" style="color:#ed1b24;"></i>Dashboard</h1>
-    <p class="text-muted small mb-0">Overview of all consultation requests and activities</p>
+<div class="dash-hero d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <div>
+        <h1 class="mb-1 d-flex align-items-center gap-2">
+            <span class="d-inline-flex align-items-center justify-content-center rounded-3"
+                  style="width:42px;height:42px;background:linear-gradient(135deg,#d91f2a,#8f1520);color:#fff;">
+                <i class="bi bi-speedometer2"></i>
+            </span>
+            Dashboard
+        </h1>
+        <p class="text-muted small mb-0">Consultation requests, schedules, and quick actions at a glance.</p>
+    </div>
+    <div class="dash-date">
+        <i class="bi bi-calendar3 me-1 text-secondary"></i>{{ now()->format('l, j F Y') }}
+    </div>
 </div>
 
 {{-- Stats Grid --}}
@@ -65,21 +107,45 @@
     @endforeach
 </div>
 
+<div class="dash-panel mb-4" style="border-left: 4px solid #e8a020;">
+    <div class="card-body py-3 px-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div class="d-flex align-items-center gap-3">
+            <div class="rounded-3 d-flex align-items-center justify-content-center"
+                 style="width:50px;height:50px;background:linear-gradient(135deg,#fff7ed,#ffedd5);color:#c2410c;">
+                <i class="bi bi-megaphone-fill fs-5"></i>
+            </div>
+            <div>
+                <div class="fw-bold text-dark">Public announcements</div>
+                <div class="text-muted small mb-0">
+                    <strong>{{ $announcementsOnHome }}</strong> live on the home page
+                    @if($announcementsTotal > 0)
+                        &middot; <strong>{{ $announcementsTotal }}</strong> total
+                    @endif
+                </div>
+            </div>
+        </div>
+        <a href="{{ route('admin.announcements.index') }}" class="btn btn-sm fw-semibold px-3"
+           style="background:#0c1f33;color:#fff;border:none;">
+            <i class="bi bi-pencil-square me-1"></i>Manage announcements
+        </a>
+    </div>
+</div>
+
 <div class="row g-4">
 
     {{-- Recent Requests --}}
     <div class="col-xl-8">
-        <div class="card border-0 shadow-sm rounded-3">
-            <div class="card-header bg-white border-0 pt-4 pb-0 px-4 d-flex justify-content-between align-items-center">
-                <h6 class="fw-bold mb-0">Recent Consultation Requests</h6>
+        <div class="dash-panel h-100">
+            <div class="card-header border-0 pt-4 pb-3 px-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <h6 class="fw-bold mb-0" style="color:var(--wbs-navy,#0c1f33);">Recent consultation requests</h6>
                 <a href="{{ route('admin.requests.index') }}"
                    class="btn btn-sm fw-semibold"
-                   style="border:1px solid #ed1b24;color:#ed1b24;">
-                    View All
+                   style="border:1px solid #d91f2a;color:#d91f2a;background:#fff;">
+                    View all
                 </a>
             </div>
 
-            <div class="card-body p-0">
+            <div class="card-body p-0 border-top" style="border-color: rgba(15,39,68,.06) !important;">
                 <div class="table-responsive">
                     <table class="table table-hover mb-0 align-middle">
                         <thead class="table-light">
@@ -99,7 +165,7 @@
                                 <td class="px-4">
                                     <a href="{{ route('admin.requests.show', $req) }}"
                                        class="text-decoration-none fw-semibold small"
-                                       style="color:#ed1b24;">
+                                       style="color:#d91f2a;">
                                         {{ $req->reference_number }}
                                     </a>
                                 </td>
@@ -113,7 +179,7 @@
 
                                 <td>
                                     <span class="small">
-                                        {{ Str::limit($req->researchTopic->name, 25) }}
+                                        {{ Str::limit($req->researchTopic?->name ?? '—', 25) }}
                                     </span>
                                 </td>
 
@@ -153,16 +219,16 @@
     <div class="col-xl-4">
 
         {{-- Upcoming Sessions --}}
-        <div class="card border-0 shadow-sm rounded-3 mb-4">
-            <div class="card-header bg-white border-0 pt-4 pb-0 px-4">
-                <h6 class="fw-bold mb-0">Upcoming Sessions</h6>
+        <div class="dash-panel mb-4">
+            <div class="card-header border-0 pt-4 pb-3 px-4">
+                <h6 class="fw-bold mb-0" style="color:var(--wbs-navy,#0c1f33);">Upcoming sessions</h6>
             </div>
 
-            <div class="card-body px-4">
+            <div class="card-body px-4 pb-4 border-top" style="border-color: rgba(15,39,68,.06) !important;">
                 @forelse($upcomingSchedules as $sched)
-                <div class="d-flex gap-3 py-2 border-bottom">
-                    <div class="rounded-2 text-center px-2 py-1 flex-shrink-0"
-                         style="background:#fdecea;color:#ed1b24;min-width:48px;">
+                <div class="d-flex gap-3 py-3 border-bottom" style="border-color: rgba(15,39,68,.06) !important;">
+                    <div class="rounded-3 text-center px-2 py-2 flex-shrink-0"
+                         style="background:linear-gradient(180deg,#fef2f2,#fee2e2);color:#b91c1c;min-width:52px;">
                         <div class="fw-bold" style="font-size:1.1rem;">
                             {{ $sched->slot->slot_date->format('d') }}
                         </div>
@@ -191,46 +257,46 @@
                 @endforelse
 
                 <a href="{{ route('admin.schedules.index') }}"
-                   class="btn btn-sm w-100 mt-3 fw-semibold"
-                   style="border:1px solid #ed1b24;color:#ed1b24;">
-                    View All Schedules
+                   class="btn btn-sm w-100 mt-2 fw-semibold"
+                   style="border:1px solid #d91f2a;color:#d91f2a;background:#fff;">
+                    View all schedules
                 </a>
             </div>
         </div>
 
         {{-- Quick Actions --}}
-        <div class="card border-0 shadow-sm rounded-3">
-            <div class="card-header bg-white border-0 pt-4 pb-0 px-4">
-                <h6 class="fw-bold mb-0">Quick Actions</h6>
+        <div class="dash-panel">
+            <div class="card-header border-0 pt-4 pb-3 px-4">
+                <h6 class="fw-bold mb-0" style="color:var(--wbs-navy,#0c1f33);">Quick actions</h6>
             </div>
 
-            <div class="card-body px-4 pb-4">
+            <div class="card-body px-4 pb-4 border-top" style="border-color: rgba(15,39,68,.06) !important;">
                 <div class="d-grid gap-2">
 
                     <a href="{{ route('admin.requests.index', ['status' => 'pending']) }}"
-                       class="btn fw-semibold text-white"
-                       style="background:#ed1b24;">
+                       class="btn fw-semibold text-white rounded-3 py-2"
+                       style="background:linear-gradient(135deg,#d91f2a,#9b1420);border:none;box-shadow:0 4px 14px rgba(217,31,42,.35);">
                         <i class="bi bi-clock me-2"></i>
-                        Review Pending ({{ $stats['pending'] }})
+                        Review pending ({{ $stats['pending'] }})
                     </a>
 
                     <a href="{{ route('admin.slots.create') }}"
-                       class="btn fw-semibold"
-                       style="border:1px solid #ed1b24;color:#ed1b24;">
+                       class="btn fw-semibold rounded-3 py-2"
+                       style="border:1px solid rgba(15,39,68,.12);color:#0c1f33;background:#fafbfc;">
                         <i class="bi bi-plus-circle me-2"></i>
-                        Add Time Slot
+                        Add time slot
                     </a>
 
                     <a href="{{ route('admin.reports.index') }}"
-                       class="btn fw-semibold"
-                       style="border:1px solid #6c757d;color:#6c757d;">
+                       class="btn fw-semibold rounded-3 py-2"
+                       style="border:1px solid rgba(15,39,68,.12);color:#475569;background:#fff;">
                         <i class="bi bi-bar-chart me-2"></i>
-                        View Reports
+                        View reports
                     </a>
 
                     <a href="{{ route('admin.reports.export', ['format' => 'csv']) }}"
-                       class="btn fw-semibold"
-                       style="border:1px solid #b71c1c;color:#b71c1c;">
+                       class="btn fw-semibold rounded-3 py-2"
+                       style="border:1px solid #e8a020;color:#92400e;background:#fffbeb;">
                         <i class="bi bi-download me-2"></i>
                         Export CSV
                     </a>
