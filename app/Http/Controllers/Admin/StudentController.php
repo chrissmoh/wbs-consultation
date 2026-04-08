@@ -11,9 +11,13 @@ class StudentController extends Controller
 {
     public function index(Request $request): View
     {
+        $validated = $request->validate([
+            'search' => ['nullable', 'string', 'max:150'],
+        ]);
+
         $students = Student::withCount('consultationRequests')
-            ->when($request->filled('search'), function ($q) use ($request) {
-                $search = $request->search;
+            ->when(! empty($validated['search']), function ($q) use ($validated) {
+                $search = $validated['search'];
                 $q->where('full_name', 'like', "%{$search}%")
                     ->orWhere('email', 'like', "%{$search}%")
                     ->orWhere('matric_number', 'like', "%{$search}%");

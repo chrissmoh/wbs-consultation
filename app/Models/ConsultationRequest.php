@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Str;
 
 class ConsultationRequest extends Model
 {
@@ -14,6 +15,7 @@ class ConsultationRequest extends Model
 
     protected $fillable = [
         'reference_number',
+        'public_token',
         'student_id',
         'research_topic_id',
         'research_stage',
@@ -46,6 +48,15 @@ class ConsultationRequest extends Model
         $count = self::whereYear('created_at', $year)->withTrashed()->count() + 1;
 
         return sprintf('WBS-%d-%04d', $year, $count);
+    }
+
+    protected static function booted(): void
+    {
+        static::creating(function (ConsultationRequest $request): void {
+            if (! $request->public_token) {
+                $request->public_token = Str::random(40);
+            }
+        });
     }
 
     public function student(): BelongsTo

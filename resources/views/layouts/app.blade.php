@@ -46,40 +46,27 @@
             border: none;
             box-shadow: none;
         }
-        .public-brand-w-circle {
-            width: 44px;
-            height: 44px;
-            border-radius: 50%;
+        .public-brand-dual {
             display: inline-flex;
             align-items: center;
-            justify-content: center;
-            font-family: 'Fraunces', Georgia, serif;
-            font-weight: 700;
-            font-size: 1.2rem;
-            color: #fff;
-            flex-shrink: 0;
-            background: linear-gradient(145deg, var(--wbs-primary) 0%, var(--wbs-primary-deep) 100%);
-            border: 2px solid rgba(255, 255, 255, 0.4);
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
-            line-height: 1;
+            gap: .45rem;
+            background: rgba(255,255,255,.96);
+            border: 1px solid rgba(255,255,255,.38);
+            border-radius: .4rem;
+            padding: .22rem .5rem;
+            box-shadow: 0 4px 16px rgba(0,0,0,.2);
         }
-        @media (min-width: 992px) {
-            .public-brand-w-circle {
-                width: 48px;
-                height: 48px;
-                font-size: 1.3rem;
-            }
-        }
-        .public-brand-wordmark {
-            height: 40px;
+        .public-brand-dual img {
+            display: block;
             width: auto;
-            max-width: min(200px, 42vw);
+            height: 46px;
+            max-width: 170px;
             object-fit: contain;
-            object-position: left center;
-            filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.25));
+            image-rendering: -webkit-optimize-contrast;
+            image-rendering: crisp-edges;
         }
         @media (min-width: 992px) {
-            .public-brand-wordmark { height: 46px; max-width: 240px; }
+            .public-brand-dual img { height: 54px; max-width: 200px; }
         }
         /* Public site navbar only — not used in admin (admin uses #admin-topbar + sidebar) */
         .public-site-navbar {
@@ -132,9 +119,15 @@
     <div class="container-fluid px-3 px-lg-4">
         <a class="navbar-brand d-flex align-items-center public-navbar-brand" href="{{ route('home') }}">
             <span class="public-brand-mark">
-                <span class="public-brand-w-circle" aria-hidden="true">W</span>
-                @if(file_exists(public_path('images/logo2.png')))
-                    <img src="{{ asset('images/logo2.png') }}" class="public-brand-wordmark" width="220" height="56" alt="WBS Consultation">
+                @if(file_exists(public_path('images/logo1.png')) || file_exists(public_path('images/logo2.png')))
+                    <span class="public-brand-dual">
+                        @if(file_exists(public_path('images/logo1.png')))
+                            <img src="{{ asset('images/logo1.png') }}" alt="WBS Logo 1">
+                        @endif
+                        @if(file_exists(public_path('images/logo2.png')))
+                            <img src="{{ asset('images/logo2.png') }}" alt="WBS Logo 2">
+                        @endif
+                    </span>
                 @else
                     <span class="text-white fw-bold" style="font-family:'Fraunces',Georgia,serif;letter-spacing:-.02em;">WBS Consultation</span>
                 @endif

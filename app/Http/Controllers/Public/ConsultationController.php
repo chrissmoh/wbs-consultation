@@ -28,23 +28,23 @@ class ConsultationController extends Controller
         $consultation = $this->service->submitRequest($request->validated());
 
         return redirect()
-            ->route('consultation.confirmation', $consultation->reference_number)
+            ->route('consultation.confirmation', $consultation->public_token)
             ->with('success', 'Your consultation request has been submitted successfully.');
     }
 
-    public function confirmation(string $reference): View
+    public function confirmation(string $token): View
     {
         $request = ConsultationRequest::with(['student', 'researchTopic', 'schedule.slot'])
-            ->where('reference_number', $reference)
+            ->where('public_token', $token)
             ->firstOrFail();
 
         return view('public.consultation.confirmation', compact('request'));
     }
 
-    public function track(string $reference): View
+    public function track(string $token): View
     {
         $request = ConsultationRequest::with(['student', 'researchTopic', 'schedule.slot'])
-            ->where('reference_number', $reference)
+            ->where('public_token', $token)
             ->firstOrFail();
 
         return view('public.consultation.track', compact('request'));
@@ -73,6 +73,10 @@ class ConsultationController extends Controller
                 ->withErrors(['reference' => 'No consultation request found for reference "'.$ref.'". Please check and try again.']);
         }
 
-        return redirect()->route('consultation.track', $ref);
+        $requestRecord = ConsultationRequest::query()
+            ->where('reference_number', $ref)
+            ->firstOrFail(['public_token']);
+
+        return redirect()->route('consultation.track', $requestRecord->public_token);
     }
 }

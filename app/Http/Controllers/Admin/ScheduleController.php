@@ -18,9 +18,14 @@ class ScheduleController extends Controller
 
     public function index(Request $request): View
     {
+        $validated = $request->validate([
+            'status' => ['nullable', 'in:scheduled,completed,cancelled,no_show'],
+            'date' => ['nullable', 'date'],
+        ]);
+
         $schedules = ConsultationSchedule::with(['consultationRequest.student', 'slot', 'scheduledBy'])
-            ->when($request->filled('status'), fn($q) => $q->where('status', $request->status))
-            ->when($request->filled('date'), fn($q) => $q->whereHas('slot', fn($sq) => $sq->where('slot_date', $request->date)))
+            ->when(! empty($validated['status']), fn($q) => $q->where('status', $validated['status']))
+            ->when(! empty($validated['date']), fn($q) => $q->whereHas('slot', fn($sq) => $sq->where('slot_date', $validated['date'])))
             ->latest()
             ->paginate(15)
             ->withQueryString();
@@ -30,6 +35,10 @@ class ScheduleController extends Controller
 
     public function create(ConsultationRequest $consultationRequest): View
     {
+        if (! in_array($consultationRequest->status, ['pending', 'under_review', 'approved'], true)) {
+            abort(422, 'This request cannot be scheduled in its current status.');
+        }
+
         $availableSlots = ConsultationSlot::available()
             ->orderBy('slot_date')
             ->orderBy('start_time')
@@ -71,7 +80,11 @@ class ScheduleController extends Controller
             'outcome'       => ['nullable', 'string', 'max:3000'],
         ]);
 
-        $this->service->markCompleted($schedule, $request->only('session_notes', 'outcome'));
+        try {
+            $this->service->markCompleted($schedule, $request->only('session_notes', 'outcome'));
+        } catch (\RuntimeException $e) {
+            return back()->withErrors(['error' => $e->getMessage()]);
+        }
 
         return redirect()
             ->route('admin.schedules.show', $schedule)
@@ -80,6 +93,10 @@ class ScheduleController extends Controller
 
     public function noShow(ConsultationSchedule $schedule): RedirectResponse
     {
+        if ($schedule->status !== 'scheduled') {
+            return back()->withErrors(['error' => 'Only scheduled consultations can be marked no-show.']);
+        }
+
         $schedule->update(['status' => 'no_show']);
         $schedule->consultationRequest->update(['status' => 'no_show']);
 

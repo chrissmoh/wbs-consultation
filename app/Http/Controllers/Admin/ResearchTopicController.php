@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreResearchTopicRequest;
+use App\Models\AdminActionLog;
 use App\Models\ResearchTopic;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
@@ -59,7 +60,9 @@ class ResearchTopicController extends Controller
             return back()->withErrors(['error' => 'Cannot delete topic with existing consultation requests.']);
         }
 
+        $id = $researchTopic->id;
         $researchTopic->delete();
+        AdminActionLog::record('research_topic_deleted', ResearchTopic::class, $id, 'Topic deleted');
 
         return redirect()
             ->route('admin.topics.index')

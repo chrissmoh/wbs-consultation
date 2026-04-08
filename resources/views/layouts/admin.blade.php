@@ -69,7 +69,7 @@
             align-items: center;
             width: 100%;
             border-radius: 8px;
-            padding: 5px 8px;
+            padding: 8px 10px;
             background: rgba(255, 255, 255, 0.9);
             border: 1px solid rgba(255, 255, 255, 0.35);
             box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.45);
@@ -78,11 +78,13 @@
             display: block;
             width: auto;
             max-width: 100%;
-            max-height: 56px;
+            max-height: 78px;
             height: auto;
             object-fit: contain;
             object-position: center center;
-            filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.1));
+            image-rendering: -webkit-optimize-contrast;
+            image-rendering: crisp-edges;
+            filter: contrast(1.1) saturate(1.05) drop-shadow(0 2px 6px rgba(0, 0, 0, 0.14));
         }
         #admin-sidebar .admin-sidebar-brand--wordmark .brand-sub {
             text-align: center;
@@ -93,27 +95,30 @@
         .admin-user-mark {
             flex-shrink: 0;
             display: block;
-            max-height: 40px;
-            max-width: 112px;
+            max-height: 48px;
+            max-width: 140px;
             width: auto;
             height: auto;
             object-fit: contain;
             object-position: left center;
             border-radius: 10px;
-            padding: 4px 8px;
+            padding: 4px 10px;
             background: rgba(255, 255, 255, 0.96);
             box-shadow: 0 2px 12px rgba(0, 0, 0, 0.18);
+            image-rendering: -webkit-optimize-contrast;
+            image-rendering: crisp-edges;
+            filter: contrast(1.08) saturate(1.04);
         }
         .admin-sidebar-footer .admin-user-mark {
-            max-height: 32px;
-            max-width: 100px;
+            max-height: 42px;
+            max-width: 130px;
             padding: 2px 5px;
             border: 1px solid rgba(255, 255, 255, 0.4);
             box-shadow: 0 1px 8px rgba(0, 0, 0, 0.18);
         }
         #admin-topbar .admin-user-mark {
-            max-height: 40px;
-            max-width: 108px;
+            max-height: 48px;
+            max-width: 132px;
             border: 1px solid rgba(15, 39, 68, 0.1);
             box-shadow: 0 2px 8px rgba(12, 31, 51, 0.08);
         }
@@ -285,19 +290,29 @@
 <div id="admin-sidebar-backdrop" class="d-lg-none" aria-hidden="true"></div>
 
 @php
+    $adminHasLogo1 = file_exists(public_path('images/logo1.png'));
     $adminHasLogo2 = file_exists(public_path('images/logo2.png'));
 @endphp
 
 {{-- Admin sidebar (namespaced — unrelated to public site navigation) --}}
 <nav id="admin-sidebar" aria-label="Admin navigation">
     <a href="{{ route('admin.dashboard') }}" class="admin-sidebar-brand d-flex flex-column text-decoration-none {{ $adminHasLogo2 ? 'admin-sidebar-brand--wordmark align-items-center gap-1' : 'align-items-stretch gap-2' }}">
-        @if($adminHasLogo2)
+        @if($adminHasLogo1 || $adminHasLogo2)
             <div class="admin-brand-logo-mat">
-                <img src="{{ asset('images/logo2.png') }}"
-                     alt="WBS Consultation"
-                     width="240"
-                     height="56"
-                     class="admin-brand-logo-img">
+                @if($adminHasLogo1)
+                    <img src="{{ asset('images/logo1.png') }}"
+                         alt="WBS Logo 1"
+                         width="120"
+                         height="78"
+                         class="admin-brand-logo-img">
+                @endif
+                @if($adminHasLogo2)
+                    <img src="{{ asset('images/logo2.png') }}"
+                         alt="WBS Logo 2"
+                         width="260"
+                         height="78"
+                         class="admin-brand-logo-img">
+                @endif
             </div>
             <div class="brand-sub">Administration</div>
         @elseif(file_exists(public_path('images/wbs-brand.svg')))
@@ -352,7 +367,7 @@
             <i class="bi bi-tags"></i> Research Topics
         </a>
         <a href="{{ route('admin.students.index') }}" class="nav-link {{ request()->routeIs('admin.students.*') ? 'active' : '' }}">
-            <i class="bi bi-people"></i> Students
+            <i class="bi bi-people"></i> student
         </a>
 
         <div class="nav-section">Analytics</div>
@@ -374,13 +389,15 @@
 
     <div class="admin-sidebar-footer">
         <div class="d-flex align-items-center gap-2">
-            @if($adminHasLogo2)
-                <img src="{{ asset('images/logo2.png') }}"
-                     alt=""
-                     width="120"
-                     height="40"
-                     class="admin-user-mark"
-                     aria-hidden="true">
+            @if($adminHasLogo1 || $adminHasLogo2)
+                <span class="admin-user-mark d-inline-flex align-items-center gap-1" aria-hidden="true">
+                    @if($adminHasLogo1)
+                        <img src="{{ asset('images/logo1.png') }}" alt="" width="42" height="32" style="display:block;object-fit:contain;">
+                    @endif
+                    @if($adminHasLogo2)
+                        <img src="{{ asset('images/logo2.png') }}" alt="" width="88" height="32" style="display:block;object-fit:contain;">
+                    @endif
+                </span>
             @else
                 <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold"
                      style="width:34px;height:34px;background:var(--wbs-accent);color:#000 !important;font-size:.8rem;">
@@ -422,13 +439,15 @@
                     aria-expanded="false"
                     style="background:transparent;"
                     aria-label="Account menu, {{ auth()->user()->name ?? 'Admin' }}">
-                @if($adminHasLogo2)
-                    <img src="{{ asset('images/logo2.png') }}"
-                         alt=""
-                         width="108"
-                         height="40"
-                         class="admin-user-mark"
-                         aria-hidden="true">
+                @if($adminHasLogo1 || $adminHasLogo2)
+                    <span class="admin-user-mark d-inline-flex align-items-center gap-1" aria-hidden="true">
+                        @if($adminHasLogo1)
+                            <img src="{{ asset('images/logo1.png') }}" alt="" width="42" height="32" style="display:block;object-fit:contain;">
+                        @endif
+                        @if($adminHasLogo2)
+                            <img src="{{ asset('images/logo2.png') }}" alt="" width="84" height="32" style="display:block;object-fit:contain;">
+                        @endif
+                    </span>
                 @else
                     <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold"
                          style="width:36px;height:36px;background:var(--wbs-primary);color:#fff;font-size:.8rem;flex-shrink:0;">

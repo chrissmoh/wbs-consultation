@@ -25,10 +25,10 @@ Route::get('/', HomeController::class)->name('home');
 Route::prefix('consultation')->name('consultation.')->group(function () {
     Route::get('/request', [ConsultationController::class, 'create'])->name('create');
     Route::post('/request', [ConsultationController::class, 'store'])->name('store');
-    Route::get('/confirmation/{reference}', [ConsultationController::class, 'confirmation'])->name('confirmation');
+    Route::get('/confirmation/{token}', [ConsultationController::class, 'confirmation'])->name('confirmation');
     Route::get('/track', [ConsultationController::class, 'trackForm'])->name('track.form');
     Route::post('/track', [ConsultationController::class, 'trackLookup'])->name('track.lookup');
-    Route::get('/track/{reference}', [ConsultationController::class, 'track'])->name('track');
+    Route::get('/track/{token}', [ConsultationController::class, 'track'])->name('track');
 });
 
 /*
@@ -45,7 +45,7 @@ require __DIR__.'/auth.php';
 |--------------------------------------------------------------------------
 */
 
-Route::prefix('admin')->name('admin.')->middleware(['auth', 'verified'])->group(function () {
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'verified', 'admin'])->group(function () {
 
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
@@ -119,6 +119,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'verified'])->group(
     // Settings
     Route::get('/settings', [SettingsController::class, 'show'])->name('settings');
     Route::patch('/settings', [SettingsController::class, 'update'])->name('settings.update');
+    Route::post('/settings/test-email', [SettingsController::class, 'sendTestEmail'])->name('settings.test-email');
+    Route::post('/settings/admins', [SettingsController::class, 'storeAdmin'])->name('settings.admins.store');
+    Route::patch('/settings/admins/{admin}/status', [SettingsController::class, 'toggleAdminStatus'])->name('settings.admins.status');
 
     // Redirect /admin to dashboard
     Route::redirect('/', '/admin/dashboard');

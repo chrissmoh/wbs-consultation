@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreSlotRequest;
+use App\Models\AdminActionLog;
 use App\Models\ConsultationSlot;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
@@ -62,7 +63,9 @@ class SlotController extends Controller
             return back()->withErrors(['error' => 'Cannot delete a slot that has bookings.']);
         }
 
+        $id = $slot->id;
         $slot->delete();
+        AdminActionLog::record('slot_deleted', ConsultationSlot::class, $id, 'Slot deleted');
 
         return redirect()
             ->route('admin.slots.index')
@@ -72,6 +75,12 @@ class SlotController extends Controller
     public function toggle(ConsultationSlot $slot): RedirectResponse
     {
         $slot->update(['is_available' => ! $slot->is_available]);
+        AdminActionLog::record(
+            'slot_availability_toggled',
+            ConsultationSlot::class,
+            $slot->id,
+            $slot->is_available ? 'Set available' : 'Set unavailable'
+        );
 
         return back()->with('success', 'Slot availability updated.');
     }

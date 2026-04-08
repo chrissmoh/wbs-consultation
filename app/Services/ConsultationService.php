@@ -8,11 +8,17 @@ use App\Models\ConsultationSlot;
 use App\Models\NotificationLog;
 use App\Models\ResearchTopic;
 use App\Models\Student;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Throwable;
 
 class ConsultationService
 {
+    /** @var string[] */
+    private array $schedulableStatuses = ['pending', 'under_review', 'approved'];
+
     /**
      * Create or update student and submit consultation request.
      */
@@ -39,7 +45,8 @@ class ConsultationService
                 'status' => 'pending',
             ]);
 
-            $this->logNotification($consultationRequest, 'confirmation');
+            $this->sendLoggedNotification($consultationRequest, 'confirmation');
+            $this->sendAdminSubmissionAlert($consultationRequest);
 
             return $consultationRequest;
         });
@@ -97,10 +104,22 @@ class ConsultationService
     public function scheduleRequest(ConsultationRequest $consultationRequest, array $data): ConsultationSchedule
     {
         return DB::transaction(function () use ($consultationRequest, $data) {
+            if (! in_array($consultationRequest->status, $this->schedulableStatuses, true)) {
+                throw new \RuntimeException('This request cannot be scheduled in its current status.');
+            }
+
+            if ($consultationRequest->schedule) {
+                throw new \RuntimeException('This request is already scheduled.');
+            }
+
             $slot = ConsultationSlot::lockForUpdate()->findOrFail($data['consultation_slot_id']);
 
             if (! $slot->hasCapacity()) {
                 throw new \RuntimeException('Selected slot is no longer available.');
+            }
+
+            if ($slot->slot_date && $slot->slot_date->isPast()) {
+                throw new \RuntimeException('Cannot schedule using a past slot date.');
             }
 
             $schedule = ConsultationSchedule::create([
@@ -120,7 +139,7 @@ class ConsultationService
                 'reviewed_at' => now(),
             ]);
 
-            $this->logNotification($consultationRequest->fresh(), 'status_update');
+            $this->sendLoggedNotification($consultationRequest->fresh(), 'status_update');
 
             return $schedule;
         });
@@ -132,6 +151,10 @@ class ConsultationService
     public function markCompleted(ConsultationSchedule $schedule, array $data = []): void
     {
         DB::transaction(function () use ($schedule, $data) {
+            if ($schedule->status !== 'scheduled') {
+                throw new \RuntimeException('Only scheduled consultations can be marked completed.');
+            }
+
             $schedule->update([
                 'status' => 'completed',
                 'session_notes' => $data['session_notes'] ?? null,
@@ -141,7 +164,7 @@ class ConsultationService
 
             $schedule->consultationRequest->update(['status' => 'completed']);
 
-            $this->logNotification($schedule->consultationRequest, 'completion');
+            $this->sendLoggedNotification($schedule->consultationRequest, 'completion');
         });
     }
 
@@ -167,7 +190,35 @@ class ConsultationService
                 'reviewed_at' => now(),
             ]);
 
-            $this->logNotification($consultationRequest->fresh(), 'cancellation');
+            $this->sendLoggedNotification($consultationRequest->fresh(), 'cancellation');
+        });
+    }
+
+    /**
+     * Create a notification log then immediately attempt delivery.
+     */
+    public function sendLoggedNotification(ConsultationRequest $request, string $type): void
+    {
+        $notification = $this->logNotification($request, $type);
+        $this->sendNotificationEmail($notification);
+    }
+
+    /**
+     * Soft-delete request safely while preserving schedule/slot integrity.
+     */
+    public function deleteRequestSafely(ConsultationRequest $consultationRequest): void
+    {
+        DB::transaction(function () use ($consultationRequest): void {
+            if ($consultationRequest->schedule) {
+                $slot = $consultationRequest->schedule->slot;
+                if ($slot && $slot->booked_count > 0) {
+                    $slot->decrement('booked_count');
+                }
+
+                $consultationRequest->schedule->update(['status' => 'cancelled']);
+            }
+
+            $consultationRequest->delete();
         });
     }
 
@@ -204,5 +255,80 @@ class ConsultationService
             'body' => $bodies[$type] ?? '',
             'status' => 'pending',
         ]);
+    }
+
+    /**
+     * Send a single notification email and persist send status.
+     */
+    private function sendNotificationEmail(NotificationLog $notification): void
+    {
+        $maxAttempts = 3;
+        $attempt = 0;
+        $lastError = null;
+
+        while ($attempt < $maxAttempts) {
+            $attempt++;
+
+            try {
+                Mail::raw($notification->body, function ($message) use ($notification): void {
+                    $message->to($notification->recipient_email, $notification->recipient_name)
+                        ->subject($notification->subject);
+                });
+
+                $notification->update([
+                    'status' => 'sent',
+                    'sent_at' => now(),
+                    'error_message' => null,
+                ]);
+
+                return;
+            } catch (Throwable $e) {
+                $lastError = $e->getMessage();
+                // Tiny backoff for transient SMTP handshake/network hiccups.
+                if ($attempt < $maxAttempts) {
+                    usleep(250000);
+                }
+            }
+        }
+
+        $notification->update([
+            'status' => 'failed',
+            'error_message' => $lastError,
+        ]);
+    }
+
+    /**
+     * Notify admin inbox whenever a new request is submitted.
+     */
+    private function sendAdminSubmissionAlert(ConsultationRequest $request): void
+    {
+        $student = $request->student;
+        $adminEmail = (string) config('wbs_contact.email');
+
+        if ($adminEmail === '') {
+            return;
+        }
+
+        $subject = "New Consultation Request – {$request->reference_number}";
+        $body = "A new consultation request was submitted.\n\n"
+            ."Reference: {$request->reference_number}\n"
+            ."Student: {$student->full_name}\n"
+            ."Email: {$student->email}\n"
+            ."Program: {$student->program}\n"
+            ."Urgency: ".ucfirst((string) $request->urgency_level)."\n"
+            ."Status: ".ucfirst((string) $request->status)."\n";
+
+        try {
+            Mail::raw($body, function ($message) use ($adminEmail, $subject): void {
+                $message->to($adminEmail)->subject($subject);
+            });
+        } catch (Throwable $e) {
+            // Keep request flow successful even if alert email fails.
+            Log::warning('Admin submission alert email failed', [
+                'reference' => $request->reference_number,
+                'email' => $adminEmail,
+                'error' => $e->getMessage(),
+            ]);
+        }
     }
 }

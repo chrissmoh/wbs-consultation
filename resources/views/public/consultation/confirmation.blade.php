@@ -78,7 +78,7 @@
     </div>
 
     <div class="d-flex gap-3 justify-content-center mt-4">
-        <a href="{{ route('consultation.track', $request->reference_number) }}" class="btn btn-outline-primary">
+        <a href="{{ route('consultation.track', $request->public_token) }}" class="btn btn-outline-primary">
             <i class="bi bi-search me-1"></i>Track Status
         </a>
         <a href="{{ route('consultation.create') }}" class="btn btn-outline-secondary">

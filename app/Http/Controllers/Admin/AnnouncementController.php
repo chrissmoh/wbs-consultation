@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SaveAnnouncementRequest;
+use App\Models\AdminActionLog;
 use App\Models\Announcement;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
@@ -67,7 +68,9 @@ class AnnouncementController extends Controller
 
     public function destroy(Announcement $announcement): RedirectResponse
     {
+        $id = $announcement->id;
         $announcement->delete();
+        AdminActionLog::record('announcement_deleted', Announcement::class, $id, 'Announcement deleted');
 
         return redirect()
             ->route('admin.announcements.index')
@@ -79,6 +82,12 @@ class AnnouncementController extends Controller
         $announcement->update([
             'publish_on_home' => ! $announcement->publish_on_home,
         ]);
+        AdminActionLog::record(
+            'announcement_home_toggled',
+            Announcement::class,
+            $announcement->id,
+            $announcement->publish_on_home ? 'Published on home' : 'Removed from home'
+        );
 
         return back()->with('success', $announcement->publish_on_home
             ? 'Announcement is now visible on the home page.'

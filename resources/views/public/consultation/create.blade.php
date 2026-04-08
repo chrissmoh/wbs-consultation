@@ -1,11 +1,34 @@
 @extends('layouts.app')
-@section('title', 'Book Consultation – WBS')
+@section('title', "Master's Research Consultation Visit Form – WBS")
 @section('suppress_errors')@endsection
 
 @push('styles')
 <style>
+    :root {
+        --wbs-primary: #d91f2a;
+        --wbs-primary-deep: #9b1420;
+        --wbs-navy: #1a3a5c;
+        --wbs-accent: #e8a020;
+        --wbs-bg-soft: #f8f5ef;
+    }
     /* ── Page wrapper ── */
     .wizard-wrap { max-width: 760px; margin: 0 auto; padding: 2.5rem 1rem 4rem; }
+    .consultation-intro {
+        background: linear-gradient(135deg, rgba(217,31,42,.08) 0%, rgba(232,160,32,.12) 100%);
+        border: 1px solid rgba(26,58,92,.1);
+        border-radius: 1rem;
+        padding: 1rem 1rem .95rem;
+        box-shadow: 0 4px 16px rgba(12,31,51,.06);
+    }
+    .consultation-intro h1 {
+        color: var(--wbs-navy);
+        margin-bottom: .55rem;
+        font-size: clamp(1.15rem, 2.2vw, 1.55rem);
+        line-height: 1.25;
+    }
+    .consultation-intro p {
+        max-width: 66ch;
+    }
 
     /* ── Stepper indicator ── */
     .stepper {
@@ -58,22 +81,22 @@
     }
     /* Active step */
     .stepper-item.active .stepper-circle {
-        background: #e8a020;
-        border-color: #e8a020;
+        background: var(--wbs-accent);
+        border-color: var(--wbs-accent);
         color: #fff;
         box-shadow: 0 0 0 5px rgba(232,160,32,.15);
     }
-    .stepper-item.active .stepper-label { color: #1a3a5c; }
+    .stepper-item.active .stepper-label { color: var(--wbs-navy); }
     /* Done step */
     .stepper-item.done .stepper-circle {
-        background: #1a3a5c;
-        border-color: #1a3a5c;
+        background: var(--wbs-navy);
+        border-color: var(--wbs-navy);
         color: #fff;
     }
     .stepper-item.done .stepper-circle .step-num  { display: none; }
     .stepper-item.done .stepper-circle i          { display: block; }
-    .stepper-item.done .stepper-label             { color: #1a3a5c; }
-    .stepper-line.done                            { background: #1a3a5c; }
+    .stepper-item.done .stepper-label             { color: var(--wbs-navy); }
+    .stepper-line.done                            { background: var(--wbs-navy); }
 
     /* ── Step panels ── */
     .step-panel {
@@ -89,19 +112,19 @@
     }
     .step-panel-title {
         font-size: 1.05rem; font-weight: 700;
-        color: #1a3a5c;
+        color: var(--wbs-navy);
         display: flex; align-items: center; gap: .6rem;
         padding-bottom: .75rem;
-        border-bottom: 2px solid #e8a020;
+        border-bottom: 2px solid var(--wbs-accent);
         margin-bottom: 1.5rem;
     }
-    .step-panel-title i { font-size: 1.15rem; color: #e8a020; }
+    .step-panel-title i { font-size: 1.15rem; color: var(--wbs-accent); }
 
     /* ── Field styling ── */
     .form-label    { font-weight: 500; font-size: .875rem; color: #374151; }
     .required-star { color: #ef4444; }
     .form-control:focus, .form-select:focus {
-        border-color: #1a3a5c;
+        border-color: var(--wbs-navy);
         box-shadow: 0 0 0 .2rem rgba(26,58,92,.13);
     }
     .form-control.is-invalid, .form-select.is-invalid {
@@ -126,14 +149,14 @@
     }
     .btn-step-back:hover { border-color: #1a3a5c; color: #1a3a5c; }
     .btn-step-next {
-        background: #1a3a5c; border: none;
+        background: var(--wbs-navy); border: none;
         color: #fff; font-weight: 600;
         padding: .6rem 1.8rem; border-radius: .6rem;
         transition: background .2s, box-shadow .2s;
     }
     .btn-step-next:hover  { background: #0f2540; box-shadow: 0 4px 12px rgba(26,58,92,.3); }
     .btn-step-submit {
-        background: linear-gradient(135deg, #e8a020, #d4900e);
+        background: linear-gradient(135deg, var(--wbs-accent), #d4900e);
         border: none; color: #000;
         font-weight: 700;
         padding: .65rem 2rem; border-radius: .6rem;
@@ -148,14 +171,14 @@
 
     /* ── Review summary (step 3 right col) ── */
     .review-card {
-        background: #f8faff;
+        background: var(--wbs-bg-soft);
         border: 1px solid #e2e8f0;
         border-radius: .75rem;
         padding: 1.25rem;
         font-size: .85rem;
     }
     .review-card dt { color: #6b7280; font-weight: 500; font-size: .78rem; }
-    .review-card dd { color: #1a3a5c; font-weight: 600; margin-bottom: .5rem; }
+    .review-card dd { color: var(--wbs-navy); font-weight: 600; margin-bottom: .5rem; }
 
     /* ── Toast ── */
     #wbs-toast {
@@ -196,6 +219,8 @@
         .stepper-label { font-size: .62rem; }
         .stepper-circle { width: 36px; height: 36px; font-size: .8rem; }
         .step-panel { padding: 1.5rem 1.1rem; }
+        .wizard-wrap { padding: 1.25rem .65rem 2.4rem; }
+        .consultation-intro { padding: .85rem .8rem .8rem; }
         #wbs-toast { right: .75rem; left: .75rem; max-width: none; }
     }
 </style>
@@ -215,13 +240,20 @@
 <div class="wizard-wrap">
 
     {{-- ── Page header ── --}}
-    <div class="mb-4">
+    <div class="mb-4 consultation-intro">
         <a href="{{ route('home') }}" class="text-decoration-none text-muted small">
             <i class="bi bi-arrow-left me-1"></i>Back to Home
         </a>
-        <h1 class="mt-2 fw-bold" style="color:#1a3a5c;">Book a Research Consultation</h1>
+        <h1 class="mt-2 fw-bold">Master's Research Consultation Visit  (WBS)</h1>
+        <p class="text-muted small mb-1">
+            Thank you for choosing Writing and Business Solutions (WBS).
+        </p>
+        <p class="text-muted small mb-1">
+            This is designed to collect your details so we can schedule a physical visit for research
+             consultation (Concept Note, Proposal, Dissertation, Data Analysis, etc.).
+        </p>
         <p class="text-muted small mb-0">
-            Fields marked <span class="text-danger fw-semibold">*</span> are required at each step.
+            Please provide accurate information to help us plan efficiently and serve you better.
         </p>
     </div>
 
@@ -324,15 +356,18 @@
                 <div class="col-md-6">
                     <label class="form-label">Phone Number (WhatsApp preferred)</label>
                     <div class="input-group">
-                        <span class="input-group-text">255</span>
+                        <span class="input-group-text">+255</span>
                         <input type="tel" name="phone" id="wbs-phone"
                                class="form-control @error('phone') is-invalid @enderror"
                                value="{{ $oldPhoneLocal }}"
                                maxlength="9" inputmode="numeric" autocomplete="tel-national"
-                               placeholder="712345678"
+                               placeholder="712 345 678"
                                aria-describedby="wbs-phone-hint">
                     </div>
-                    <div id="wbs-phone-hint" class="form-text">Optional. Enter 9 digits after 255 (e.g. 712&nbsp;345&nbsp;678).</div>
+                    <div id="wbs-phone-hint" class="form-text">
+                        Optional. Enter your 9-digit mobile number without the leading 0.
+                        Example: <strong>712 345 678</strong>
+                    </div>
                     @error('phone')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
                 </div>
 
@@ -568,9 +603,9 @@
                             <select name="preferred_time"
                                     class="form-select @error('preferred_time') is-invalid @enderror">
                                 <option value="">— No preference —</option>
-                                <option value="morning"   {{ old('preferred_time') === 'morning'   ? 'selected' : '' }}>Morning (8am – 12pm)</option>
-                                <option value="afternoon" {{ old('preferred_time') === 'afternoon' ? 'selected' : '' }}>Afternoon (12pm – 5pm)</option>
-                                <option value="evening"   {{ old('preferred_time') === 'evening'   ? 'selected' : '' }}>Evening (5pm – 8pm)</option>
+                                <option value="morning"   {{ old('preferred_time') === 'morning'   ? 'selected' : '' }}>Morning (8:00 AM - 12:00 PM)</option>
+                                <option value="afternoon" {{ old('preferred_time') === 'afternoon' ? 'selected' : '' }}>Afternoon (12:00 PM - 4:00 PM)</option>
+                                <option value="evening"   {{ old('preferred_time') === 'evening'   ? 'selected' : '' }}>Evening (4:00 PM - 7:00 PM)</option>
                             </select>
                             @error('preferred_time')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>

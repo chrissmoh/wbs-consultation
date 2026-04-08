@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UpdateRequestStatus;
+use App\Models\AdminActionLog;
 use App\Models\ConsultationRequest;
 use App\Models\ResearchTopic;
 use App\Services\ConsultationService;
@@ -18,22 +19,29 @@ class ConsultationRequestController extends Controller
 
     public function index(Request $request): View
     {
+        $validated = $request->validate([
+            'status' => ['nullable', 'in:pending,under_review,approved,scheduled,completed,cancelled,no_show'],
+            'urgency' => ['nullable', 'in:low,medium,high'],
+            'topic' => ['nullable', 'integer', 'exists:research_topics,id'],
+            'search' => ['nullable', 'string', 'max:150'],
+        ]);
+
         $query = ConsultationRequest::with(['student', 'researchTopic']);
 
-        if ($request->filled('status')) {
-            $query->byStatus($request->status);
+        if (! empty($validated['status'])) {
+            $query->byStatus($validated['status']);
         }
 
-        if ($request->filled('urgency')) {
-            $query->where('urgency_level', $request->urgency);
+        if (! empty($validated['urgency'])) {
+            $query->where('urgency_level', $validated['urgency']);
         }
 
-        if ($request->filled('topic')) {
-            $query->where('research_topic_id', $request->topic);
+        if (! empty($validated['topic'])) {
+            $query->where('research_topic_id', $validated['topic']);
         }
 
-        if ($request->filled('search')) {
-            $search = $request->search;
+        if (! empty($validated['search'])) {
+            $search = $validated['search'];
             $query->where(function ($q) use ($search) {
                 $q->where('reference_number', 'like', "%{$search}%")
                     ->orWhere('research_title', 'like', "%{$search}%")
@@ -66,6 +74,22 @@ class ConsultationRequestController extends Controller
 
     public function updateStatus(UpdateRequestStatus $request, ConsultationRequest $consultationRequest): RedirectResponse
     {
+        $current = $consultationRequest->status;
+        $target = $request->status;
+        $allowedTransitions = [
+            'pending' => ['under_review', 'approved', 'cancelled'],
+            'under_review' => ['approved', 'scheduled', 'cancelled'],
+            'approved' => ['scheduled', 'cancelled'],
+            'scheduled' => ['completed', 'no_show', 'cancelled'],
+            'completed' => [],
+            'cancelled' => [],
+            'no_show' => [],
+        ];
+
+        if ($target !== $current && ! in_array($target, $allowedTransitions[$current] ?? [], true)) {
+            return back()->withErrors(['status' => "Invalid status transition: {$current} -> {$target}."]);
+        }
+
         if ($request->status === 'cancelled') {
             // cancelRequest wraps everything in a single transaction —
             // do NOT do a separate update() outside the transaction first.
@@ -78,7 +102,7 @@ class ConsultationRequestController extends Controller
                 'reviewed_at' => now(),
             ]);
 
-            $this->service->logNotification($consultationRequest->fresh(), 'status_update');
+            $this->service->sendLoggedNotification($consultationRequest->fresh(), 'status_update');
         }
 
         return redirect()
@@ -88,7 +112,13 @@ class ConsultationRequestController extends Controller
 
     public function destroy(ConsultationRequest $consultationRequest): RedirectResponse
     {
-        $consultationRequest->delete();
+        $this->service->deleteRequestSafely($consultationRequest);
+        AdminActionLog::record(
+            'consultation_request_deleted',
+            ConsultationRequest::class,
+            $consultationRequest->id,
+            'Request deleted via admin panel'
+        );
 
         return redirect()
             ->route('admin.requests.index')

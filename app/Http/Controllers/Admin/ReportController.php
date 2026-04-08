@@ -12,10 +12,15 @@ use Illuminate\View\View;
 
 class ReportController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        $year  = request('year', now()->year);
-        $month = request('month');
+        $validated = $request->validate([
+            'year' => ['nullable', 'integer', 'min:2000', 'max:2100'],
+            'month' => ['nullable', 'integer', 'min:1', 'max:12'],
+        ]);
+
+        $year  = $validated['year'] ?? now()->year;
+        $month = $validated['month'] ?? null;
 
         $statusBreakdown = ConsultationRequest::selectRaw('status, COUNT(*) as count')
             ->whereYear('created_at', $year)
@@ -64,7 +69,7 @@ class ReportController extends Controller
     {
         $request->validate([
             'format'     => ['required', 'in:csv'],
-            'status'     => ['nullable', 'string'],
+            'status'     => ['nullable', 'in:pending,under_review,approved,scheduled,completed,cancelled,no_show'],
             'date_from'  => ['nullable', 'date'],
             'date_to'    => ['nullable', 'date', 'after_or_equal:date_from'],
         ]);
