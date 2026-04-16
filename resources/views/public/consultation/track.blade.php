@@ -4,14 +4,14 @@
 @push('styles')
 <style>
     /* Progress timeline — node colour states (avoids Blade expressions inside style="") */
-    .tl-node-done    { background: #1a3a5c; color: #fff; }
-    .tl-node-active  { background: #e8a020; color: #fff; }
+    .tl-node-done    { background: #1e3a8a; color: #fff; }
+    .tl-node-active  { background: #2563eb; color: #fff; }
     .tl-node-pending { background: #e5e7eb; color: #9ca3af; }
     /* Connector line colour states */
-    .tl-line-done    { background: #1a3a5c; }
+    .tl-line-done    { background: #1e3a8a; }
     .tl-line-pending { background: #e5e7eb; }
     /* Label colour states */
-    .tl-label-done    { color: #1a3a5c; }
+    .tl-label-done    { color: #1e3a8a; }
     .tl-label-pending { color: #9ca3af; }
 </style>
 @endpush
@@ -23,7 +23,7 @@
             <i class="bi bi-arrow-left"></i>
         </a>
         <div>
-            <h1 class="fw-bold mb-0" style="color:#1a3a5c;">Request Status</h1>
+            <h1 class="fw-bold mb-0" style="color:#1e3a8a;">Request Status</h1>
             <span class="text-muted small">Reference: <strong>{{ $request->reference_number }}</strong></span>
         </div>
     </div>

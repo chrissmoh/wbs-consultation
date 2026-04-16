@@ -15,14 +15,15 @@
 
     <style>
         :root {
-            --wbs-primary: #d91f2a;
-            --wbs-primary-deep: #9b1420;
+            --wbs-primary: #1e3a8a;
+            --wbs-primary-deep: #1e293b;
+            --wbs-secondary: #2563eb;
             --wbs-navy: #0c1f33;
             --wbs-navy-mid: #153a5c;
-            --wbs-accent: #e8a020;
-            --wbs-accent-soft: #f5d48a;
-            --wbs-cream: #faf7f2;
-            --wbs-light: #f4f6f9;
+            --wbs-accent: #2563eb;
+            --wbs-accent-soft: #dbeafe;
+            --wbs-cream: #f8fafc;
+            --wbs-light: #f8fafc;
             --wbs-text: #1e293b;
             --wbs-muted: #64748b;
         }
@@ -70,9 +71,9 @@
         }
         /* Public site navbar only — not used in admin (admin uses #admin-topbar + sidebar) */
         .public-site-navbar {
-            background: linear-gradient(105deg, var(--wbs-navy) 0%, var(--wbs-navy-mid) 42%, #6f0f18 88%, var(--wbs-primary-deep) 100%) !important;
-            border-bottom: 2px solid rgba(232, 160, 32, 0.65);
-            box-shadow: 0 8px 32px rgba(12, 31, 51, 0.35);
+            background: linear-gradient(105deg, var(--wbs-primary) 0%, var(--wbs-secondary) 42%, var(--wbs-accent) 88%, var(--wbs-primary-deep) 100%) !important;
+            border-bottom: 2px solid rgba(37, 99, 235, 0.65);
+            box-shadow: 0 8px 32px rgba(30, 58, 138, 0.35);
             backdrop-filter: blur(8px);
         }
         .public-site-navbar .navbar-toggler { border-color: rgba(255,255,255,.35); }

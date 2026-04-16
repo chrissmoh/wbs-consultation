@@ -82,7 +82,8 @@ class ConsultationRequestController extends Controller
             'approved' => ['scheduled', 'cancelled'],
             'scheduled' => ['completed', 'no_show', 'cancelled'],
             'completed' => [],
-            'cancelled' => [],
+            // Allow admins to reopen a cancelled request when it was cancelled by mistake.
+            'cancelled' => ['under_review', 'approved'],
             'no_show' => [],
         ];
 

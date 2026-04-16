@@ -5,23 +5,23 @@
 @push('styles')
 <style>
     :root {
-        --wbs-primary: #d91f2a;
-        --wbs-primary-deep: #9b1420;
-        --wbs-navy: #1a3a5c;
-        --wbs-accent: #e8a020;
-        --wbs-bg-soft: #f8f5ef;
+        --wbs-primary: #1e3a8a;
+        --wbs-primary-deep: #1e293b;
+        --wbs-secondary: #2563eb;
+        --wbs-accent: #2563eb;
+        --wbs-bg-soft: #f8fafc;
     }
     /* ── Page wrapper ── */
     .wizard-wrap { max-width: 760px; margin: 0 auto; padding: 2.5rem 1rem 4rem; }
     .consultation-intro {
-        background: linear-gradient(135deg, rgba(217,31,42,.08) 0%, rgba(232,160,32,.12) 100%);
-        border: 1px solid rgba(26,58,92,.1);
+        background: linear-gradient(135deg, rgba(30,58,138,.08) 0%, rgba(37,99,235,.12) 100%);
+        border: 1px solid rgba(30,58,138,.1);
         border-radius: 1rem;
         padding: 1rem 1rem .95rem;
-        box-shadow: 0 4px 16px rgba(12,31,51,.06);
+        box-shadow: 0 4px 16px rgba(30,58,138,.06);
     }
     .consultation-intro h1 {
-        color: var(--wbs-navy);
+        color: var(--wbs-primary-deep);
         margin-bottom: .55rem;
         font-size: clamp(1.15rem, 2.2vw, 1.55rem);
         line-height: 1.25;
@@ -84,19 +84,19 @@
         background: var(--wbs-accent);
         border-color: var(--wbs-accent);
         color: #fff;
-        box-shadow: 0 0 0 5px rgba(232,160,32,.15);
+        box-shadow: 0 0 0 5px rgba(37,99,235,.15);
     }
-    .stepper-item.active .stepper-label { color: var(--wbs-navy); }
+    .stepper-item.active .stepper-label { color: var(--wbs-primary-deep); }
     /* Done step */
     .stepper-item.done .stepper-circle {
-        background: var(--wbs-navy);
-        border-color: var(--wbs-navy);
+        background: var(--wbs-primary);
+        border-color: var(--wbs-primary);
         color: #fff;
     }
     .stepper-item.done .stepper-circle .step-num  { display: none; }
     .stepper-item.done .stepper-circle i          { display: block; }
-    .stepper-item.done .stepper-label             { color: var(--wbs-navy); }
-    .stepper-line.done                            { background: var(--wbs-navy); }
+    .stepper-item.done .stepper-label             { color: var(--wbs-primary); }
+    .stepper-line.done                            { background: var(--wbs-primary); }
 
     /* ── Step panels ── */
     .step-panel {
@@ -112,7 +112,7 @@
     }
     .step-panel-title {
         font-size: 1.05rem; font-weight: 700;
-        color: var(--wbs-navy);
+        color: var(--wbs-primary-deep);
         display: flex; align-items: center; gap: .6rem;
         padding-bottom: .75rem;
         border-bottom: 2px solid var(--wbs-accent);
@@ -124,8 +124,8 @@
     .form-label    { font-weight: 500; font-size: .875rem; color: #374151; }
     .required-star { color: #ef4444; }
     .form-control:focus, .form-select:focus {
-        border-color: var(--wbs-navy);
-        box-shadow: 0 0 0 .2rem rgba(26,58,92,.13);
+        border-color: var(--wbs-primary);
+        box-shadow: 0 0 0 .2rem rgba(30,58,138,.13);
     }
     .form-control.is-invalid, .form-select.is-invalid {
         border-color: #ef4444;
@@ -147,22 +147,22 @@
         padding: .55rem 1.4rem; border-radius: .6rem;
         transition: all .2s;
     }
-    .btn-step-back:hover { border-color: #1a3a5c; color: #1a3a5c; }
+    .btn-step-back:hover { border-color: var(--wbs-primary); color: var(--wbs-primary); }
     .btn-step-next {
-        background: var(--wbs-navy); border: none;
+        background: var(--wbs-primary); border: none;
         color: #fff; font-weight: 600;
         padding: .6rem 1.8rem; border-radius: .6rem;
         transition: background .2s, box-shadow .2s;
     }
-    .btn-step-next:hover  { background: #0f2540; box-shadow: 0 4px 12px rgba(26,58,92,.3); }
+    .btn-step-next:hover  { background: var(--wbs-primary-deep); box-shadow: 0 4px 12px rgba(30,58,138,.3); }
     .btn-step-submit {
-        background: linear-gradient(135deg, var(--wbs-accent), #d4900e);
-        border: none; color: #000;
+        background: linear-gradient(135deg, var(--wbs-accent), var(--wbs-primary));
+        border: none; color: #fff;
         font-weight: 700;
         padding: .65rem 2rem; border-radius: .6rem;
         transition: box-shadow .2s;
     }
-    .btn-step-submit:hover { box-shadow: 0 4px 16px rgba(232,160,32,.4); }
+    .btn-step-submit:hover { box-shadow: 0 4px 16px rgba(37,99,235,.4); }
 
     /* ── Step counter badge ── */
     .step-counter {
@@ -281,6 +281,14 @@
                 <i class="bi bi-check-lg"></i>
             </div>
             <span class="stepper-label">Schedule</span>
+        </div>
+        <div class="stepper-line" id="line-3"></div>
+        <div class="stepper-item" data-step="4">
+            <div class="stepper-circle">
+                <span class="step-num">4</span>
+                <i class="bi bi-check-lg"></i>
+            </div>
+            <span class="stepper-label">Payment</span>
         </div>
     </div>
 
@@ -702,9 +710,51 @@
                 <button type="button" class="btn-step-back" onclick="wbsBack(3)">
                     <i class="bi bi-arrow-left me-1"></i> Back
                 </button>
-                <span class="step-counter">Step 3 of 3</span>
-                <button type="submit" class="btn-step-submit">
-                    <i class="bi bi-send-fill me-2"></i>Submit Request
+                <span class="step-counter">Step 3 of 4</span>
+                <button type="button" class="btn-step-next" onclick="wbsNext(3)">
+                    Continue to Payment <i class="bi bi-arrow-right ms-1"></i>
+                </button>
+            </div>
+        </div>
+
+        {{-- Step 4: Payment --}}
+        <div class="step-panel" id="step-4" style="display: none;">
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <h3 class="step-title">Payment</h3>
+                <span class="step-indicator active">4</span>
+            </div>
+            
+            <div class="card border-0 shadow-sm rounded-3 mb-4">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">Select Your Consultation Plan</h5>
+                    <p class="text-muted mb-4">Choose the perfect plan for your research consultation needs. All payments are secure and processed through Stripe.</p>
+                    
+                    <div class="row g-3" id="payment-plans">
+                        <!-- Plans will be loaded via JavaScript -->
+                        <div class="col-12 text-center py-4" id="payment-loading">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                            <p class="text-muted mt-2">Loading consultation plans...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 bg-light rounded-3 mb-4">
+                <div class="card-body">
+                    <h6 class="fw-bold mb-2">Final Step</h6>
+                    <p class="text-muted small mb-0">After payment completion, you'll receive a confirmation email with your consultation details. Our team will contact you within 24 hours to schedule your appointment.</p>
+                </div>
+            </div>
+
+            <div class="step-nav">
+                <button type="button" class="btn-step-back" onclick="wbsBack(4)">
+                    <i class="bi bi-arrow-left me-1"></i> Back
+                </button>
+                <span class="step-counter">Step 4 of 4 (Final)</span>
+                <button type="button" class="btn-step-submit btn-lg" onclick="wbsSubmitWithPayment()">
+                    <i class="bi bi-credit-card me-2"></i>Complete Payment & Finish
                 </button>
             </div>
         </div>
@@ -726,15 +776,324 @@
     var required = {
         1: ['full_name', 'email', 'program', 'region', 'district', 'location_description'],
         2: ['university', 'research_stage', 'research_title', 'consultation_purpose'],
-        3: ['urgency_level', 'cover_charges', 'communication_mode']
+        3: ['urgency_level', 'cover_charges', 'communication_mode'],
+        4: ['payment_plan_id']
     };
+
+    /* Payment plans data */
+    var paymentPlans = [];
+    var selectedPaymentPlan = null;
+
+    /* Load payment plans */
+    function wbsLoadPaymentPlans() {
+        fetch('/api/payment-plans')
+            .then(response => {
+                console.log('Response status:', response.status);
+                console.log('Response headers:', response.headers);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const contentType = response.headers.get('content-type');
+                console.log('Content type:', contentType);
+                
+                if (!contentType || !contentType.includes('application/json')) {
+                    return response.text().then(text => {
+                        console.error('Expected JSON but got:', text.substring(0, 200));
+                        throw new Error('Expected JSON response but got HTML');
+                    });
+                }
+                
+                return response.json();
+            })
+            .then(data => {
+                console.log('Payment plans data:', data);
+                paymentPlans = data || [];
+                wbsRenderPaymentPlans();
+            })
+            .catch(error => {
+                console.error('Error loading payment plans:', error);
+                wbsShowToast('Error loading payment plans. Please refresh the page.');
+                
+                // Fallback: use hardcoded payment plans if API fails
+                paymentPlans = [
+                    {
+                        id: 1,
+                        name: 'Basic Consultation',
+                        description: 'Perfect for quick questions and initial guidance',
+                        price: 29.99,
+                        currency: 'USD',
+                        duration_minutes: 30,
+                        features: ['30-minute consultation session', 'Basic research guidance', 'Email follow-up'],
+                        is_featured: false
+                    },
+                    {
+                        id: 2,
+                        name: 'Standard Consultation',
+                        description: 'Comprehensive research consultation for most needs',
+                        price: 49.99,
+                        currency: 'USD',
+                        duration_minutes: 60,
+                        features: ['60-minute consultation session', 'Detailed research analysis', 'Methodology guidance'],
+                        is_featured: true
+                    },
+                    {
+                        id: 3,
+                        name: 'Premium Consultation',
+                        description: 'Complete research support from start to finish',
+                        price: 99.99,
+                        currency: 'USD',
+                        duration_minutes: 90,
+                        features: ['90-minute consultation session', 'Comprehensive research planning', 'Data analysis guidance'],
+                        is_featured: false
+                    }
+                ];
+                wbsRenderPaymentPlans();
+            });
+    }
+
+    /* Render payment plans */
+    function wbsRenderPaymentPlans() {
+        const container = document.getElementById('payment-plans');
+        if (!container) return;
+
+        // Remove loading indicator
+        const loadingIndicator = document.getElementById('payment-loading');
+        if (loadingIndicator) {
+            loadingIndicator.remove();
+        }
+
+        container.innerHTML = '';
+        
+        paymentPlans.forEach(plan => {
+            const planCard = document.createElement('div');
+            planCard.className = 'col-md-6';
+            planCard.innerHTML = `
+                <div class="card h-100 border ${plan.is_featured ? 'border-primary border-2' : 'border'}" 
+                     data-plan-id="${plan.id}" onclick="wbsSelectPaymentPlan(${plan.id})">
+                    ${plan.is_featured ? '<div class="card-header bg-primary text-white text-center py-1"><small class="fw-bold">MOST POPULAR</small></div>' : ''}
+                    <div class="card-body">
+                        <h6 class="card-title fw-bold">${plan.name}</h6>
+                        <div class="mb-2">
+                            <span class="fw-bold text-primary fs-5">$${parseFloat(plan.price).toFixed(2)}</span>
+                            <span class="text-muted">/ ${plan.duration_minutes} min</span>
+                        </div>
+                        <p class="text-muted small">${plan.description}</p>
+                        ${plan.features ? `
+                            <ul class="list-unstyled small mb-0">
+                                ${plan.features.map(feature => `<li class="mb-1"><i class="bi bi-check-circle-fill text-success me-2"></i>${feature}</li>`).join('')}
+                            </ul>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+            container.appendChild(planCard);
+        });
+    }
+
+    /* Select payment plan */
+    function wbsSelectPaymentPlan(planId) {
+        selectedPaymentPlan = paymentPlans.find(p => p.id === planId);
+        
+        // Update UI
+        document.querySelectorAll('[data-plan-id]').forEach(card => {
+            card.classList.remove('border-primary', 'bg-light');
+        });
+        
+        const selectedCard = document.querySelector(`[data-plan-id="${planId}"]`);
+        if (selectedCard) {
+            selectedCard.classList.add('border-primary', 'bg-light');
+        }
+        
+        // Add hidden input for form submission
+        let hiddenInput = document.querySelector('input[name="payment_plan_id"]');
+        if (!hiddenInput) {
+            hiddenInput = document.createElement('input');
+            hiddenInput.type = 'hidden';
+            hiddenInput.name = 'payment_plan_id';
+            document.querySelector('form').appendChild(hiddenInput);
+        }
+        hiddenInput.value = planId;
+    }
+
+    /* Submit without payment */
+    function wbsSubmitWithoutPayment() {
+        // Show loading state
+        const submitBtn = document.querySelector('.btn-step-next');
+        const originalText = submitBtn.innerHTML;
+        submitBtn.innerHTML = '<i class="bi bi-hourglass-split me-2"></i>Submitting...';
+        submitBtn.disabled = true;
+
+        // Collect form data
+        const formData = new FormData(document.querySelector('form'));
+        
+        // Submit consultation request
+        fetch('{{ route("consultation.store") }}', {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Redirect to success page
+                window.location.href = '/consultation/success';
+            } else {
+                throw new Error(data.message || 'Submission failed');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            wbsShowToast(error.message || 'Error submitting request. Please try again.');
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+        });
+    }
+
+    /* Submit with payment */
+    function wbsSubmitWithPayment() {
+        if (!wbsValidate(4)) {
+            wbsShowToast('Please select a payment plan to continue.');
+            return;
+        }
+
+        if (!selectedPaymentPlan) {
+            wbsShowToast('Please select a payment plan to continue.');
+            return;
+        }
+
+        // Show loading state
+        const submitBtn = document.querySelector('.btn-step-submit');
+        const originalText = submitBtn.innerHTML;
+        submitBtn.innerHTML = '<i class="bi bi-hourglass-split me-2"></i>Processing...';
+        submitBtn.disabled = true;
+
+        // Collect form data
+        const formData = new FormData(document.querySelector('form'));
+        
+        // Submit consultation request first
+        fetch('{{ route("consultation.store") }}', {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Redirect to payment with consultation request ID
+                const paymentUrl = `/payment/select-plan?consultation_request_id=${data.data.id}&payment_plan_id=${selectedPaymentPlan.id}`;
+                window.location.href = paymentUrl;
+            } else {
+                throw new Error(data.message || 'Submission failed');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            wbsShowToast(error.message || 'Error submitting request. Please try again.');
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+        });
+    }
+
+    /* Submit without payment */
+    function wbsSubmitWithoutPayment() {
+        // Show loading state
+        const submitBtn = document.querySelector('.btn-step-next');
+        const originalText = submitBtn.innerHTML;
+        submitBtn.innerHTML = '<i class="bi bi-hourglass-split me-2"></i>Submitting...';
+        submitBtn.disabled = true;
+
+        // Collect form data
+        const formData = new FormData(document.querySelector('form'));
+        
+        // Submit consultation request
+        fetch('{{ route("consultation.store") }}', {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+            }
+        })
+        .then(response => {
+            console.log('Response status:', response.status);
+            console.log('Response headers:', response.headers);
+            
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            
+            const contentType = response.headers.get('content-type');
+            console.log('Content type:', contentType);
+            
+            if (!contentType || !contentType.includes('application/json')) {
+                return response.text().then(text => {
+                    console.error('Expected JSON but got:', text.substring(0, 200));
+                    // If we get HTML, it might be a redirect or validation error
+                    if (text.includes('success') || text.includes('submitted')) {
+                        // Assume success and redirect
+                        window.location.href = '/consultation/success';
+                        return { success: true };
+                    } else {
+                        throw new Error('Form submission failed. Please check your input.');
+                    }
+                });
+            }
+            
+            return response.json();
+        })
+        .then(data => {
+            if (data.success) {
+                // Redirect to success page
+                window.location.href = '/consultation/success';
+            } else {
+                throw new Error(data.message || 'Submission failed');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            wbsShowToast(error.message || 'Error submitting request. Please try again.');
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+        });
+    }
 
     /* ── Step navigation ────────────────────────────────── */
     window.wbsNext = function (from) {
+        console.log('wbsNext called from step:', from);
+        
         if (!wbsValidate(from)) {
+            console.log('Validation failed for step:', from);
             wbsShowToast(wbsLastStep1Error || 'Please fill in all required fields to continue.');
             return;
         }
+        
+        console.log('Validation passed for step:', from);
+        
+        // Check if user wants to skip payment (Step 3 to Step 4 logic)
+        if (from === 3) {
+            const coverChargesSelect = document.querySelector('[name="cover_charges"]');
+            const coverCharges = coverChargesSelect ? coverChargesSelect.value.trim() : '';
+            console.log('Cover charges element:', coverChargesSelect);
+            console.log('Cover charges value:', coverCharges);
+            console.log('Cover charges value type:', typeof coverCharges);
+            console.log('Cover charges value length:', coverCharges.length);
+            
+            if (coverCharges === 'No' || coverCharges.toLowerCase() === 'no') {
+                console.log('Skipping payment - submitting without payment');
+                // Submit form directly without payment
+                wbsSubmitWithoutPayment();
+                return;
+            } else {
+                console.log('Payment required - going to payment step');
+            }
+        }
+        
+        console.log('Going to step:', from + 1);
         wbsGoto(from + 1);
     };
 
@@ -743,25 +1102,132 @@
     };
 
     function wbsGoto(step) {
+        console.log('wbsGoto called with step:', step);
+        
+        // Hide all step panels
         document.querySelectorAll('.step-panel').forEach(function (p) {
             p.classList.add('d-none');
         });
-        document.getElementById('step-' + step).classList.remove('d-none');
+        
+        // Show target step
+        const targetStep = document.getElementById('step-' + step);
+        console.log('Target step element:', targetStep);
+        
+        if (targetStep) {
+            targetStep.classList.remove('d-none');
+            console.log('Step ' + step + ' shown successfully');
+            
+            // Special handling for step 4 (payment)
+            if (step === 4) {
+                console.log('Loading payment plans for step 4');
+                console.log('Payment plans array before loading:', paymentPlans.length);
+                
+                // Immediately use fallback plans to ensure content displays
+                if (paymentPlans.length === 0) {
+                    console.log('Using fallback payment plans immediately');
+                    wbsUseFallbackPaymentPlans();
+                }
+                
+                // Try to load from API in background
+                setTimeout(function() {
+                    wbsLoadPaymentPlans();
+                    setTimeout(function() {
+                        wbsCheckPaymentPlansLoaded();
+                    }, 200);
+                }, 100);
+            }
+        } else {
+            console.error('Step ' + step + ' element not found!');
+            return;
+        }
+        
         currentStep = step;
+        console.log('Current step set to:', currentStep);
+        
         wbsUpdateStepper();
         if (step === 3) wbsUpdateSummary();
+        
         window.scrollTo({ top: 0, behavior: 'smooth' });
+        console.log('Navigation to step ' + step + ' completed');
+    }
+
+    /* Check if payment plans are loaded */
+    function wbsCheckPaymentPlansLoaded() {
+        const container = document.getElementById('payment-plans');
+        console.log('Payment plans container:', container);
+        console.log('Payment plans container content:', container ? container.innerHTML : 'not found');
+        console.log('Payment plans array length:', paymentPlans.length);
+        
+        if (container && container.innerHTML.trim() === '') {
+            console.log('Payment plans container is empty, forcing reload');
+            wbsLoadPaymentPlans();
+        }
+    }
+
+    /* Use fallback payment plans if API fails */
+    function wbsUseFallbackPaymentPlans() {
+        console.log('Using fallback payment plans');
+        paymentPlans = [
+            {
+                id: 1,
+                name: 'Basic Consultation',
+                description: 'Perfect for quick questions and initial guidance',
+                price: 29.99,
+                currency: 'USD',
+                duration_minutes: 30,
+                features: ['30-minute consultation session', 'Basic research guidance', 'Email follow-up'],
+                is_featured: false
+            },
+            {
+                id: 2,
+                name: 'Standard Consultation',
+                description: 'Comprehensive research consultation for most needs',
+                price: 49.99,
+                currency: 'USD',
+                duration_minutes: 60,
+                features: ['60-minute consultation session', 'Detailed research analysis', 'Methodology guidance'],
+                is_featured: true
+            },
+            {
+                id: 3,
+                name: 'Premium Consultation',
+                description: 'Complete research support from start to finish',
+                price: 99.99,
+                currency: 'USD',
+                duration_minutes: 90,
+                features: ['90-minute consultation session', 'Comprehensive research planning', 'Data analysis guidance'],
+                is_featured: false
+            },
+            {
+                id: 4,
+                name: 'Emergency Consultation',
+                description: 'Urgent help when you need it most',
+                price: 79.99,
+                currency: 'USD',
+                duration_minutes: 45,
+                features: ['Same-day consultation', 'Priority scheduling', 'Urgent problem solving'],
+                is_featured: false
+            }
+        ];
+        wbsRenderPaymentPlans();
+        console.log('Fallback payment plans rendered');
     }
 
     /* ── Stepper visual update ──────────────────────────── */
     function wbsUpdateStepper() {
-        document.querySelectorAll('.stepper-item').forEach(function (item) {
+        console.log('Updating stepper for current step:', currentStep);
+        const stepperItems = document.querySelectorAll('.stepper-item');
+        console.log('Found stepper items:', stepperItems.length);
+        
+        stepperItems.forEach(function (item) {
             var s = parseInt(item.dataset.step, 10);
+            console.log('Processing stepper item:', s);
             item.classList.remove('active', 'done');
             if (s < currentStep) item.classList.add('done');
             if (s === currentStep) item.classList.add('active');
         });
-        [1, 2].forEach(function (i) {
+        
+        [1, 2, 3].forEach(function (i) {
             var line = document.getElementById('line-' + i);
             if (line) line.classList.toggle('done', i < currentStep);
         });
@@ -807,9 +1273,23 @@
 
         fields.forEach(function (name) {
             var el = document.querySelector('[name="' + name + '"]');
-            if (el && !el.value.trim()) {
-                el.classList.add('is-invalid');
-                ok = false;
+            if (el) {
+                // Handle radio buttons
+                if (el.type === 'radio') {
+                    var checkedRadio = document.querySelector('[name="' + name + '"]:checked');
+                    if (!checkedRadio) {
+                        // Highlight the radio group container
+                        var container = el.closest('.urgency-opt')?.parentElement || el.parentElement;
+                        container.classList.add('is-invalid');
+                        ok = false;
+                    }
+                } else {
+                    // Handle regular inputs
+                    if (!el.value.trim()) {
+                        el.classList.add('is-invalid');
+                        ok = false;
+                    }
+                }
             }
         });
 
@@ -993,8 +1473,63 @@
         wbsInitUniversityOther();
         wbsInitTzLocations();
         wbsInitPhoneDigitsOnly();
+        wbsLoadPaymentPlans(); /* Load payment plans for step 4 */
+        wbsInitTransportChargesListener(); /* Update button text based on selection */
         wbsRestoreStep();   /* jump to error step on server-side re-render */
     });
+
+    /* Initialize transport charges listener */
+    function wbsInitTransportChargesListener() {
+        const coverChargesSelect = document.querySelector('[name="cover_charges"]');
+        const continueBtn = document.querySelector('.btn-step-next');
+        
+        if (coverChargesSelect && continueBtn) {
+            coverChargesSelect.addEventListener('change', function() {
+                wbsUpdateContinueButtonText();
+            });
+            
+            // Initial update
+            wbsUpdateContinueButtonText();
+        }
+    }
+
+    /* Update continue button text based on transport charges selection */
+    function wbsUpdateContinueButtonText() {
+        const coverChargesSelect = document.querySelector('[name="cover_charges"]');
+        const continueBtn = document.querySelector('.btn-step-next');
+        
+        console.log('Updating button text, coverCharges value:', coverChargesSelect ? coverChargesSelect.value : 'not found');
+        console.log('Continue button found:', continueBtn ? 'yes' : 'no');
+        
+        if (coverChargesSelect && continueBtn) {
+            const value = coverChargesSelect.value.trim();
+            console.log('Current value:', value);
+            
+            if (value === 'No') {
+                continueBtn.innerHTML = 'Submit Request <i class="bi bi-check-circle ms-1"></i>';
+                continueBtn.classList.remove('btn-primary');
+                continueBtn.classList.add('btn-success');
+                console.log('Button updated to: Submit Request');
+            } else if (value === 'Yes') {
+                continueBtn.innerHTML = 'Continue with Payment <i class="bi bi-arrow-right ms-1"></i>';
+                continueBtn.classList.remove('btn-success');
+                continueBtn.classList.add('btn-primary');
+                console.log('Button updated to: Continue with Payment');
+            } else if (value === 'Need more information') {
+                continueBtn.innerHTML = 'Continue to Payment <i class="bi bi-arrow-right ms-1"></i>';
+                continueBtn.classList.remove('btn-success');
+                continueBtn.classList.add('btn-primary');
+                console.log('Button updated to: Continue to Payment');
+            } else {
+                continueBtn.innerHTML = 'Continue <i class="bi bi-arrow-right ms-1"></i>';
+                continueBtn.classList.remove('btn-success');
+                continueBtn.classList.add('btn-primary');
+                console.log('Button updated to: Continue');
+            }
+        } else {
+            console.log('Elements not found for button update');
+        }
+    }
 }());
 </script>
 @endpush

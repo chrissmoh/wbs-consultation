@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Announcement;
+use App\Models\ContactRequest;
 use App\Models\ConsultationRequest;
 use App\Models\ConsultationSchedule;
 use App\Models\ConsultationSlot;
+use App\Models\InternshipApplication;
 use App\Models\Student;
 use Illuminate\View\View;
 
@@ -24,12 +26,21 @@ class DashboardController extends Controller
             'high_urgency' => ConsultationRequest::urgent()->whereNotIn('status', ['completed', 'cancelled'])->count(),
             'total_students' => Student::count(),
             'available_slots' => ConsultationSlot::available()->count(),
+            // Website data
+            'contact_requests' => ContactRequest::count(),
+            'pending_contacts' => ContactRequest::where('status', 'pending')->count(),
+            'internship_applications' => InternshipApplication::count(),
+            'pending_internships' => InternshipApplication::where('status', 'pending')->count(),
         ];
 
         $recentRequests = ConsultationRequest::with(['student', 'researchTopic'])
             ->latest()
             ->take(10)
             ->get();
+
+        // Website data
+        $recentContactRequests = ContactRequest::latest()->take(5)->get();
+        $recentInternshipApplications = InternshipApplication::latest()->take(5)->get();
 
         // Join to consultation_slots for reliable ordering — avoids subquery issues in strict MySQL modes
         $upcomingSchedules = ConsultationSchedule::with(['consultationRequest.student', 'slot'])
@@ -59,6 +70,8 @@ class DashboardController extends Controller
             'monthlyStats',
             'announcementsOnHome',
             'announcementsTotal',
+            'recentContactRequests',
+            'recentInternshipApplications',
         ));
     }
 }

@@ -90,6 +90,10 @@
         ['label' => 'High Urgency',    'value' => $stats['high_urgency'],    'icon' => 'bi-exclamation-circle'],
         ['label' => 'Total Students',  'value' => $stats['total_students'],  'icon' => 'bi-people'            ],
         ['label' => 'Available Slots', 'value' => $stats['available_slots'], 'icon' => 'bi-calendar3'         ],
+        ['label' => 'Website Contacts', 'value' => $stats['contact_requests'], 'icon' => 'bi-envelope' ],
+        ['label' => 'Pending Contacts', 'value' => $stats['pending_contacts'], 'icon' => 'bi-envelope-paper' ],
+        ['label' => 'Internship Apps',  'value' => $stats['internship_applications'], 'icon' => 'bi-mortarboard' ],
+        ['label' => 'Pending Internships', 'value' => $stats['pending_internships'], 'icon' => 'bi-hourglass-split' ],
     ] as $stat)
     <div class="col-6 col-md-4 col-xl-3">
         <div class="card stat-card p-3 h-100">
@@ -205,6 +209,133 @@
                             <tr>
                                 <td colspan="6" class="text-center py-4 text-muted">
                                     No requests yet.
+                                </td>
+                            </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- Website Data Section --}}
+    <div class="col-xl-8">
+        <div class="dash-panel mb-4">
+            <div class="card-header border-0 pt-4 pb-3 px-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <h6 class="fw-bold mb-0" style="color:var(--wbs-navy,#0c1f33);">Recent website contact requests</h6>
+                <small class="text-muted">From the main website</small>
+            </div>
+
+            <div class="card-body p-0 border-top" style="border-color: rgba(15,39,68,.06) !important;">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="px-4 py-3 small fw-semibold text-uppercase text-muted" style="font-size:.7rem;">Name</th>
+                                <th class="py-3 small fw-semibold text-uppercase text-muted" style="font-size:.7rem;">Email</th>
+                                <th class="py-3 small fw-semibold text-uppercase text-muted" style="font-size:.7rem;">Subject</th>
+                                <th class="py-3 small fw-semibold text-uppercase text-muted" style="font-size:.7rem;">Status</th>
+                                <th class="pe-4 py-3 small fw-semibold text-uppercase text-muted" style="font-size:.7rem;">Date</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @forelse($recentContactRequests as $contact)
+                            <tr>
+                                <td class="px-4">
+                                    <div class="fw-semibold small">{{ $contact->name }}</div>
+                                    @if($contact->organization)
+                                    <div class="text-muted" style="font-size:.72rem;">{{ $contact->organization }}</div>
+                                    @endif
+                                </td>
+
+                                <td>
+                                    <div class="small">{{ $contact->email }}</div>
+                                    <div class="text-muted" style="font-size:.72rem;">{{ $contact->phone }}</div>
+                                </td>
+
+                                <td>
+                                    <span class="small">{{ Str::limit($contact->subject, 30) }}</span>
+                                </td>
+
+                                <td>
+                                    <span class="badge badge-{{ $contact->status }} rounded-pill small">
+                                        {{ ucfirst($contact->status) }}
+                                    </span>
+                                </td>
+
+                                <td class="pe-4">
+                                    <span class="small text-muted">
+                                        {{ $contact->created_at->diffForHumans() }}
+                                    </span>
+                                </td>
+                            </tr>
+                            @empty
+                            <tr>
+                                <td colspan="5" class="text-center py-4 text-muted">
+                                    No website contact requests yet.
+                                </td>
+                            </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="dash-panel">
+            <div class="card-header border-0 pt-4 pb-3 px-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <h6 class="fw-bold mb-0" style="color:var(--wbs-navy,#0c1f33);">Recent internship applications</h6>
+                <small class="text-muted">From the main website</small>
+            </div>
+
+            <div class="card-body p-0 border-top" style="border-color: rgba(15,39,68,.06) !important;">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="px-4 py-3 small fw-semibold text-uppercase text-muted" style="font-size:.7rem;">Applicant</th>
+                                <th class="py-3 small fw-semibold text-uppercase text-muted" style="font-size:.7rem;">University</th>
+                                <th class="py-3 small fw-semibold text-uppercase text-muted" style="font-size:.7rem;">Program</th>
+                                <th class="py-3 small fw-semibold text-uppercase text-muted" style="font-size:.7rem;">Status</th>
+                                <th class="pe-4 py-3 small fw-semibold text-uppercase text-muted" style="font-size:.7rem;">Date</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @forelse($recentInternshipApplications as $application)
+                            <tr>
+                                <td class="px-4">
+                                    <div class="fw-semibold small">{{ $application->full_name }}</div>
+                                    <div class="text-muted" style="font-size:.72rem;">{{ $application->email }}</div>
+                                </td>
+
+                                <td>
+                                    <div class="small">{{ $application->university }}</div>
+                                    <div class="text-muted" style="font-size:.72rem;">Year: {{ $application->year_of_study }}</div>
+                                </td>
+
+                                <td>
+                                    <span class="small">{{ Str::limit($application->course_of_study, 25) }}</span>
+                                </td>
+
+                                <td>
+                                    <span class="badge badge-{{ $application->status }} rounded-pill small">
+                                        {{ ucfirst($application->status) }}
+                                    </span>
+                                </td>
+
+                                <td class="pe-4">
+                                    <span class="small text-muted">
+                                        {{ $application->created_at->diffForHumans() }}
+                                    </span>
+                                </td>
+                            </tr>
+                            @empty
+                            <tr>
+                                <td colspan="5" class="text-center py-4 text-muted">
+                                    No internship applications yet.
                                 </td>
                             </tr>
                             @endforelse

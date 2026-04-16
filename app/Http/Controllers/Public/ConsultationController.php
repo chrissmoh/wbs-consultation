@@ -23,9 +23,18 @@ class ConsultationController extends Controller
         return view('public.consultation.create', compact('topics', 'tzRegions'));
     }
 
-    public function store(ConsultationRequestForm $request): RedirectResponse
+    public function store(ConsultationRequestForm $request)
     {
         $consultation = $this->service->submitRequest($request->validated());
+
+        // Check if this is an AJAX request
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'data' => $consultation,
+                'message' => 'Consultation request submitted successfully'
+            ]);
+        }
 
         return redirect()
             ->route('consultation.confirmation', $consultation->public_token)
@@ -43,11 +52,18 @@ class ConsultationController extends Controller
 
     public function track(string $token): View
     {
-        $request = ConsultationRequest::with(['student', 'researchTopic', 'schedule.slot'])
-            ->where('public_token', $token)
-            ->firstOrFail();
+        $request = ConsultationRequest::where('public_token', $token)->firstOrFail();
+
+        if (!$request) {
+            abort(404);
+        }
 
         return view('public.consultation.track', compact('request'));
+    }
+
+    public function success(): View
+    {
+        return view('public.consultation.success');
     }
 
     public function trackForm(): View

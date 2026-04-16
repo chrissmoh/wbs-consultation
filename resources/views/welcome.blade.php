@@ -436,8 +436,11 @@
                     for your concept note, proposal, dissertation, data analysis, and more—so we can plan efficiently and serve you better.
                 </p>
                 <div class="d-flex flex-wrap gap-3">
-                    <a href="{{ route('consultation.create') }}" class="btn btn-lg btn-hero-primary">
+                    <a href="/" class="btn btn-lg btn-hero-primary">
                         <i class="bi bi-pencil-square me-2"></i>Research consultation
+                    </a>
+                    <a href="{{ route('consultation.create') }}" class="btn btn-lg btn-hero-primary">
+                        <i class="bi bi-calendar-check me-2"></i>Request consultation
                     </a>
                     <a href="{{ route('consultation.track.form') }}" class="btn btn-lg btn-hero-outline">
                         <i class="bi bi-search me-2"></i>Track my request
@@ -659,8 +662,11 @@
     <div class="container py-3">
         <h2 class="mb-3 section-heading text-white" style="font-size: clamp(1.5rem, 3vw, 2rem);">Ready for expert help?</h2>
         <p class="mb-4 mx-auto" style="max-width: 26rem; color: rgba(255,255,255,.82);">Submit your consultation request and take the next step in your research journey.</p>
-        <a href="{{ route('consultation.create') }}" class="btn btn-lg btn-cta-home px-5">
+        <a href="/" class="btn btn-lg btn-cta-home px-5 me-3">
             <i class="bi bi-pencil-square me-2"></i>Book your consultation
+        </a>
+        <a href="{{ route('consultation.create') }}" class="btn btn-lg btn-outline-light px-5">
+            <i class="bi bi-calendar-check me-2"></i>Request consultation
         </a>
     </div>
 </section>

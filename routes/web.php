@@ -3,6 +3,9 @@
 use App\Http\Controllers\Admin\AnnouncementController;
 use App\Http\Controllers\Admin\ConsultationRequestController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\InternshipApplicationManagementController;
+use App\Http\Controllers\Admin\NewsManagementController;
+use App\Http\Controllers\Admin\PortfolioManagementController;
 use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\ResearchTopicController;
@@ -10,6 +13,7 @@ use App\Http\Controllers\Admin\ScheduleController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\SlotController;
 use App\Http\Controllers\Admin\StudentController;
+use App\Http\Controllers\Admin\TrainingManagementController;
 use App\Http\Controllers\Public\ConsultationController;
 use App\Http\Controllers\Public\HomeController;
 use Illuminate\Support\Facades\Route;
@@ -22,13 +26,36 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
 
+// Redirect /consultation to /consultation/track (badge page first)
+Route::redirect('/consultation', '/consultation/track');
+
 Route::prefix('consultation')->name('consultation.')->group(function () {
+    Route::get('/track', [ConsultationController::class, 'trackForm'])->name('track.form');
     Route::get('/request', [ConsultationController::class, 'create'])->name('create');
     Route::post('/request', [ConsultationController::class, 'store'])->name('store');
     Route::get('/confirmation/{token}', [ConsultationController::class, 'confirmation'])->name('confirmation');
-    Route::get('/track', [ConsultationController::class, 'trackForm'])->name('track.form');
     Route::post('/track', [ConsultationController::class, 'trackLookup'])->name('track.lookup');
     Route::get('/track/{token}', [ConsultationController::class, 'track'])->name('track');
+    Route::get('/success', [ConsultationController::class, 'success'])->name('success');
+});
+
+// Payment Routes
+Route::prefix('payment')->name('payment.')->group(function () {
+    Route::get('/select-plan', [PaymentController::class, 'selectPlan'])->name('select-plan');
+    Route::post('/checkout', [PaymentController::class, 'createCheckoutSession'])->name('checkout');
+    Route::get('/success', [PaymentController::class, 'success'])->name('success');
+    Route::get('/cancel', [PaymentController::class, 'cancel'])->name('cancel');
+    Route::get('/history', [PaymentController::class, 'index'])->name('history')->middleware('auth');
+    Route::get('/{payment}', [PaymentController::class, 'show'])->name('show')->middleware('auth');
+    Route::get('/plans-api', [PaymentController::class, 'getPlansApi'])->name('plans-api');
+});
+
+// Payment Webhook
+Route::post('/stripe/webhook', [PaymentController::class, 'webhook'])->name('stripe.webhook');
+
+// API Routes
+Route::prefix('api')->name('api.')->group(function () {
+    Route::get('/payment-plans', [App\Http\Controllers\Api\PaymentPlanController::class, 'index']);
 });
 
 /*
@@ -97,6 +124,50 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'verified', 'admin']
         Route::get('/{researchTopic}/edit', [ResearchTopicController::class, 'edit'])->name('edit');
         Route::put('/{researchTopic}', [ResearchTopicController::class, 'update'])->name('update');
         Route::delete('/{researchTopic}', [ResearchTopicController::class, 'destroy'])->name('destroy');
+    });
+
+    // Website Content Management
+    Route::prefix('website')->name('website.')->group(function () {
+        // Portfolio
+        Route::prefix('portfolios')->name('portfolios.')->group(function () {
+            Route::get('/', [PortfolioManagementController::class, 'index'])->name('index');
+            Route::get('/create', [PortfolioManagementController::class, 'create'])->name('create');
+            Route::post('/', [PortfolioManagementController::class, 'store'])->name('store');
+            Route::get('/{portfolio}', [PortfolioManagementController::class, 'show'])->name('show');
+            Route::get('/{portfolio}/edit', [PortfolioManagementController::class, 'edit'])->name('edit');
+            Route::put('/{portfolio}', [PortfolioManagementController::class, 'update'])->name('update');
+            Route::delete('/{portfolio}', [PortfolioManagementController::class, 'destroy'])->name('destroy');
+        });
+
+        // Training
+        Route::prefix('trainings')->name('trainings.')->group(function () {
+            Route::get('/', [TrainingManagementController::class, 'index'])->name('index');
+            Route::get('/create', [TrainingManagementController::class, 'create'])->name('create');
+            Route::post('/', [TrainingManagementController::class, 'store'])->name('store');
+            Route::get('/{training}', [TrainingManagementController::class, 'show'])->name('show');
+            Route::get('/{training}/edit', [TrainingManagementController::class, 'edit'])->name('edit');
+            Route::put('/{training}', [TrainingManagementController::class, 'update'])->name('update');
+            Route::delete('/{training}', [TrainingManagementController::class, 'destroy'])->name('destroy');
+        });
+
+        // News
+        Route::prefix('news')->name('news.')->group(function () {
+            Route::get('/', [NewsManagementController::class, 'index'])->name('index');
+            Route::get('/create', [NewsManagementController::class, 'create'])->name('create');
+            Route::post('/', [NewsManagementController::class, 'store'])->name('store');
+            Route::get('/{news}', [NewsManagementController::class, 'show'])->name('show');
+            Route::get('/{news}/edit', [NewsManagementController::class, 'edit'])->name('edit');
+            Route::put('/{news}', [NewsManagementController::class, 'update'])->name('update');
+            Route::delete('/{news}', [NewsManagementController::class, 'destroy'])->name('destroy');
+        });
+    });
+
+    // Internship Applications
+    Route::prefix('internship-applications')->name('internship-applications.')->group(function () {
+        Route::get('/', [InternshipApplicationManagementController::class, 'index'])->name('index');
+        Route::get('/{application}', [InternshipApplicationManagementController::class, 'show'])->name('show');
+        Route::patch('/{application}/status/{status}', [InternshipApplicationManagementController::class, 'updateStatus'])->name('update-status');
+        Route::delete('/{application}', [InternshipApplicationManagementController::class, 'destroy'])->name('destroy');
     });
 
     // Students

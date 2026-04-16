@@ -15,12 +15,14 @@
     <style>
         :root {
             --admin-sidebar-width: 256px;
-            --wbs-primary: #d91f2a;
-            --wbs-primary-deep: #8f1520;
-            --wbs-navy: #0c1f33;
-            --wbs-accent: #f5eee2;
-            --wbs-accent-gold: #e8a020;
-            --admin-page-bg: #eef1f6;
+            --wbs-primary: #1e3a8a;
+            --wbs-primary-deep: #1e293b;
+            --wbs-secondary: #2563eb;
+            --wbs-accent: #1e293b;
+            --wbs-accent-light: #2563eb;
+            --wbs-bg: #f8fafc;
+            --wbs-text: #1e293b;
+            --admin-page-bg: #f8fafc;
             --admin-card-radius: 1rem;
         }
         * { box-sizing: border-box; }
@@ -42,8 +44,8 @@
             z-index: 1040;
             display: flex;
             flex-direction: column;
-            background: linear-gradient(180deg, #c91822 0%, #9b1420 45%, #6f0f18 100%);
-            box-shadow: 4px 0 24px rgba(12, 31, 51, 0.18);
+            background: linear-gradient(180deg, #1e3a8a 0%, #2563eb 45%, #1e293b 100%);
+            box-shadow: 4px 0 24px rgba(30, 58, 138, 0.18);
             transition: transform .3s cubic-bezier(.4, 0, .2, 1);
         }
         #admin-sidebar .admin-sidebar-brand {
@@ -60,7 +62,7 @@
             background: rgba(255,255,255,.06);
         }
         #admin-sidebar .brand-logo { font-size: 1.25rem; font-weight: 800; color: #fff; letter-spacing: -.03em; }
-        #admin-sidebar .brand-sub  { font-size: .62rem; color: rgba(245, 238, 226, .85); text-transform: uppercase; letter-spacing: .12em; font-weight: 600; line-height: 1.2; }
+        #admin-sidebar .brand-sub  { font-size: .62rem; color: rgba(255, 255, 255, .85); text-transform: uppercase; letter-spacing: .12em; font-weight: 600; line-height: 1.2; }
 
         /* Full-width brand wordmark (logo2.png); tight mat = less dead space, still readable */
         .admin-brand-logo-mat {
@@ -70,9 +72,9 @@
             width: 100%;
             border-radius: 8px;
             padding: 8px 10px;
-            background: rgba(255, 255, 255, 0.9);
-            border: 1px solid rgba(255, 255, 255, 0.35);
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid rgba(37, 99, 235, 0.35);
+            box-shadow: 0 2px 10px rgba(30, 58, 138, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.45);
         }
         .admin-brand-logo-img {
             display: block;
@@ -186,10 +188,10 @@
             color: #fff;
         }
         #admin-sidebar .nav-link.active {
-            background: var(--wbs-accent);
-            color: #1a1206 !important;
+            background: var(--wbs-accent-light);
+            color: #fff !important;
             font-weight: 700;
-            box-shadow: 0 2px 8px rgba(0,0,0,.16);
+            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3);
         }
         #admin-sidebar .nav-link.active::before {
             content: '';
@@ -199,7 +201,7 @@
             transform: translateY(-50%);
             width: 3px;
             height: 60%;
-            background: var(--wbs-accent-gold);
+            background: var(--wbs-secondary);
             border-radius: 0 4px 4px 0;
         }
         #admin-sidebar .nav-link i { font-size: 0.98rem; width: 1.2rem; text-align: center; flex-shrink: 0; opacity: .95; }
@@ -209,7 +211,7 @@
             display: none;
             position: fixed;
             inset: 0;
-            background: rgba(12, 31, 51, 0.45);
+            background: rgba(30, 58, 138, 0.45);
             z-index: 1035;
             opacity: 0;
             transition: opacity .3s ease;
@@ -232,7 +234,7 @@
             position: sticky;
             top: 0;
             z-index: 900;
-            box-shadow: 0 1px 0 rgba(255,255,255,.8), 0 8px 24px rgba(12, 31, 51, 0.06);
+            box-shadow: 0 1px 0 rgba(255,255,255,.8), 0 8px 24px rgba(30, 58, 138, 0.06);
         }
 
         /* Main content */
@@ -344,6 +346,17 @@
             <i class="bi bi-megaphone"></i> Announcements
         </a>
 
+        <div class="nav-section">Website Content</div>
+        <a href="{{ route('admin.website.portfolios.index') }}" class="nav-link {{ request()->routeIs('admin.website.portfolios.*') ? 'active' : '' }}">
+            <i class="bi bi-briefcase"></i> Portfolio
+        </a>
+        <a href="{{ route('admin.website.trainings.index') }}" class="nav-link {{ request()->routeIs('admin.website.trainings.*') ? 'active' : '' }}">
+            <i class="bi bi-mortarboard"></i> Training
+        </a>
+        <a href="{{ route('admin.website.news.index') }}" class="nav-link {{ request()->routeIs('admin.website.news.*') ? 'active' : '' }}">
+            <i class="bi bi-newspaper"></i> News
+        </a>
+
         <div class="nav-section">Consultations</div>
         <a href="{{ route('admin.requests.index') }}" class="nav-link {{ request()->routeIs('admin.requests.*') ? 'active' : '' }}">
             <i class="bi bi-file-earmark-text"></i> All Requests
@@ -365,6 +378,13 @@
         </a>
         <a href="{{ route('admin.topics.index') }}" class="nav-link {{ request()->routeIs('admin.topics.*') ? 'active' : '' }}">
             <i class="bi bi-tags"></i> Research Topics
+        </a>
+        <a href="{{ route('admin.internship-applications.index') }}" class="nav-link {{ request()->routeIs('admin.internship-applications.*') ? 'active' : '' }}">
+            <i class="bi bi-mortarboard"></i> Internship Applications
+            @php $pendingInternshipCount = \App\Models\InternshipApplication::where('status', 'pending')->count(); @endphp
+            @if($pendingInternshipCount > 0)
+                <span class="badge ms-auto" style="background: var(--wbs-accent); color: #000;">{{ $pendingInternshipCount }}</span>
+            @endif
         </a>
         <a href="{{ route('admin.students.index') }}" class="nav-link {{ request()->routeIs('admin.students.*') ? 'active' : '' }}">
             <i class="bi bi-people"></i> student

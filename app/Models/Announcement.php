@@ -12,6 +12,7 @@ class Announcement extends Model
         'title',
         'body',
         'category',
+        'is_active',
         'publish_on_home',
         'sort_order',
         'starts_at',
@@ -21,6 +22,7 @@ class Announcement extends Model
     protected function casts(): array
     {
         return [
+            'is_active' => 'boolean',
             'publish_on_home' => 'boolean',
             'sort_order' => 'integer',
             'starts_at' => 'datetime',
